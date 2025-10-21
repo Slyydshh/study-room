@@ -14,8 +14,6 @@ public class Knife4jConfiguration {
      * 配置OpenAPI文档信息
      * 设置API文档的标题、描述、版本等基本信息
      * Knife4j会自动读取这些信息并生成美观的文档页面
-     *
-     * @return OpenAPI配置对象
      */
     @Bean
     public OpenAPI customOpenAPI() {
