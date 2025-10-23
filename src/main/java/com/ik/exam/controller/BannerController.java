@@ -174,7 +174,8 @@ public class BannerController {
         log.info("更新轮播图数据成功！更新轮播图id为：{}",banner.getId());
         return Result.success(null);
     }
-    
+
+
     /**
      * 删除轮播图
      * @param id 轮播图ID

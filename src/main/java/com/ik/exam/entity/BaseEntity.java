@@ -32,3 +32,4 @@ public class BaseEntity implements Serializable {
     private Byte isDeleted;
 }
 
+
