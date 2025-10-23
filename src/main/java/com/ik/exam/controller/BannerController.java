@@ -175,7 +175,6 @@ public class BannerController {
         return Result.success(null);
     }
 
-
     /**
      * 删除轮播图
      * @param id 轮播图ID
