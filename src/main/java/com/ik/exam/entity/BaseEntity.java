@@ -15,14 +15,20 @@ public class BaseEntity implements Serializable {
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
+    @JsonIgnore
+    //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @Schema(description = "创建时间")
     private Date createTime;
 
+    @JsonIgnore
+    //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     @Schema(description = "修改时间")
     private Date updateTime;
 
+    @JsonIgnore
     @Schema(description = "逻辑删除")
     @TableField("is_deleted")
+    @TableLogic //mybatis-plus逻辑删除
     private Byte isDeleted;
-
 }
+
