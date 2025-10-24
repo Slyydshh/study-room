@@ -2,11 +2,15 @@ package com.ik.exam.controller;
 
 import com.ik.exam.common.Result;
 import com.ik.exam.entity.ExamRecord;
+import com.ik.exam.service.ExamRecordService;
+import com.ik.exam.service.ExamService;
 import com.ik.exam.vo.ExamRankingVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,11 +19,16 @@ import java.util.List;
  * 考试记录控制器 - 处理考试记录管理相关的HTTP请求
  * 包括考试记录查询、分页展示、成绩排行榜等功能
  */
+@Slf4j
+@CrossOrigin
 @RestController  // REST控制器，返回JSON数据
 @RequestMapping("/api/exam-records")  // 考试记录API路径前缀
 @Tag(name = "考试记录管理", description = "考试记录相关操作，包括记录查询、成绩管理、排行榜展示等功能")  // Swagger API分组
 public class ExamRecordController {
-
+    @Autowired
+    private ExamRecordService examRecordService;
+    @Autowired
+    private ExamService examService;
 
 
     /**
@@ -36,8 +45,9 @@ public class ExamRecordController {
             @Parameter(description = "开始日期，格式：yyyy-MM-dd") @RequestParam(required = false) String startDate,
             @Parameter(description = "结束日期，格式：yyyy-MM-dd") @RequestParam(required = false) String endDate
     ) {
-
-        return Result.success(null);
+        Page<ExamRecord> examRecordPage = new Page<>(page, size);
+        examRecordService.pageExamRecords(examRecordPage, studentName,status, startDate, endDate);
+        return Result.success(examRecordPage);
     }
 
     /**
@@ -47,8 +57,10 @@ public class ExamRecordController {
     @Operation(summary = "获取考试记录详情", description = "根据记录ID获取考试记录的详细信息，包括试卷内容和答题情况")  // API描述
     public Result<ExamRecord> getExamRecordById(
             @Parameter(description = "考试记录ID") @PathVariable Integer id) {
+        ExamRecord examRecord = examService.getExamRecordById(id);
+        log.info("获取id={}考试记录详情接口调用结束，返回信息为：{}", id, examRecord);
 
-        return Result.success(null);
+        return Result.success(examRecord);
     }
 
     /**
