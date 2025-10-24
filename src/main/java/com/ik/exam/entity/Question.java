@@ -29,7 +29,7 @@ import java.math.BigDecimal;
 @Data  // Lombok注解：自动生成所有getter、setter方法
 @TableName("questions")  // 对应数据库表：questions
 @Schema(description = "题目信息")
-@AllArgsConstructor
+// @AllArgsConstructor
 public class Question extends BaseEntity {
 
     // private Long id;

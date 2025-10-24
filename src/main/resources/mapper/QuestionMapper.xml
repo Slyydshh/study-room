@@ -3,4 +3,52 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.ik.exam.mapper.QuestionMapper">
+    <resultMap id="questionMapper" type="com.ik.exam.entity.Question">
+        <id property="id" column="id"/>
+        <association property="answer" javaType="com.ik.exam.entity.QuestionAnswer">
+            <id property="id" column="qa_id"/>
+            <result property="questionId" column="qa_question_id"/>
+            <result property="createTime" column="qa_create_time"/>
+            <result property="updateTime" column="qa_update_time"/>
+        </association>
+        <collection property="choices" ofType="com.ik.exam.entity.QuestionChoice">
+            <id property="id" column="qc_id"/>
+            <result property="questionId" column="qc_question_id"/>
+            <result property="createTime" column="qc_create_time"/>
+            <result property="updateTime" column="qc_update_time"/>
+        </collection>
+
+    </resultMap>
+    <select id="getQuestionsByPaperId" resultMap="questionMapper">
+        SELECT pq.score paper_score,
+        qs.id,
+        qs.title,
+        qs.type,
+        qs.multi,
+        qs.category_id,
+        qs.difficulty,
+        qs.score,
+        qs.analysis,
+        qs.create_time,
+        qs.update_time,
+        qa.id qa_id,
+        qa.question_id qa_question_id,
+        qa.answer,
+        qa.keywords,
+        qa.create_time qa_create_time,
+        qa.update_time qa_update_time,
+        qc.id qc_id,
+        qc.question_id qc_question_id,
+        qc.content,
+        qc.is_correct,
+        qc.sort,
+        qc.create_time qc_create_time,
+        qc.update_time qc_update_time
+        FROM paper_question pq
+        JOIN questions qs on pq.question_id = qs.id
+        JOIN question_answers qa ON qa.question_id=qs.id
+        LEFT JOIN question_choices qc on qc.question_id=qs.id
+        WHERE pq.paper_id = 9 AND pq.is_deleted=0 AND qs.is_deleted = 0 AND qa.is_deleted = 0 AND qc.is_deleted = 0
+        ORDER BY qc.sort ASC
+    </select>
 </mapper>
