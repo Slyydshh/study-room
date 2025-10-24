@@ -41,7 +41,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
         if (examRecord != null){
             throw new RuntimeException("考试记录已经被删除，请重新考试");
         }
-        Paper paper = paperService.getPaperById(examRecord.getExamId());
+        Paper paper = paperService.getPaperInfo(examRecord.getExamId());
         examRecord.setPaper(paper);
         LambdaQueryWrapper<AnswerRecord> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(AnswerRecord::getExamRecordId, examId);

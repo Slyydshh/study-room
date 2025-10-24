@@ -164,6 +164,13 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- mybatis-plus-分页 -->
+        <dependency>
+            <groupId>com.baomidou</groupId>
+            <artifactId>mybatis-plus-jsqlparser</artifactId>
+            <version>${mybatis-plus-spring-boot3-starter}</version>
+        </dependency>
+
     </dependencies>
 
     <!-- Spring Boot Maven插件，用于打包可执行的JAR文件 -->
