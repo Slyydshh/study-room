@@ -58,12 +58,10 @@ public class ExamRecordController {
     public Result<ExamRecord> getExamRecordById(
             @Parameter(description = "考试记录ID") @PathVariable Integer id) {
         //获取考试详情
-        //todo:方法暂未编写
-//        ExamRecord examRecord = examService.getExamRecordById(id);
-//        log.info("获取id={}考试记录详情接口调用结束，返回信息为：{}", id, examRecord);
+        ExamRecord examRecord = examService.getExamRecordDetail(id);
+        log.info("获取id={}考试记录详情接口调用结束，返回信息为：{}", id, examRecord);
 
-//        return Result.success(examRecord);
-        return Result.success(null);
+        return Result.success(examRecord);
     }
 
     /**
