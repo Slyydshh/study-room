@@ -2,12 +2,15 @@ package com.ik.exam.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.ik.exam.entity.AnswerRecord;
 import com.ik.exam.entity.ExamRecord;
 import com.ik.exam.entity.Paper;
+import com.ik.exam.mapper.AnswerRecordMapper;
 import com.ik.exam.mapper.ExamRecordMapper;
 import com.ik.exam.service.ExamRecordService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ik.exam.service.PaperService;
+import com.ik.exam.vo.ExamRankingVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -28,6 +31,10 @@ import java.util.stream.Collectors;
 public class ExamRecordServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> implements ExamRecordService {
     @Autowired
     private PaperService paperService;
+    @Autowired
+    private AnswerRecordMapper answerRecordMapper;
+    @Autowired
+    private ExamRecordMapper examRecordMapper;
 
     /**
      * 考试记录分页查询
@@ -68,5 +75,28 @@ public class ExamRecordServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRec
         Map<Long, Paper> paperMap = papers.stream().collect(Collectors.toMap(Paper::getId,p -> p));
         //填充考试记录的试卷信息
         examRecordPage.getRecords().forEach(e ->e.setPaper(paperMap.get(e.getExamId().longValue())));
+    }
+
+    @Override
+    public void removeExamRecordById(Integer id) {
+        //前置校验
+        ExamRecord examRecord = getById(id);
+        if (examRecord == null) {
+            log.debug("id={}的考试记录已经被删除了",id);
+            return;
+        }
+        if ("进行中".equals(examRecord.getStatus())) {
+            throw new RuntimeException("id=%s的考试记录状态为：进行中 无法删除！".formatted(id));
+        }
+        //删除自身
+        removeById(id);
+        //删除子数据
+        answerRecordMapper.delete(new LambdaQueryWrapper<AnswerRecord>().eq(AnswerRecord::getExamRecordId,id));
+    }
+
+    @Override
+    public List<ExamRankingVO> rankList(Integer paperId, Integer limit) {
+        List<ExamRankingVO> rankingVOS = examRecordMapper.queryRank(paperId, limit);
+        return rankingVOS;
     }
 }

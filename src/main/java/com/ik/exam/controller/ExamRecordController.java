@@ -58,10 +58,12 @@ public class ExamRecordController {
     public Result<ExamRecord> getExamRecordById(
             @Parameter(description = "考试记录ID") @PathVariable Integer id) {
         //获取考试详情
-        ExamRecord examRecord = examService.getExamRecordById(id);
-        log.info("获取id={}考试记录详情接口调用结束，返回信息为：{}", id, examRecord);
+        //todo:方法暂未编写
+//        ExamRecord examRecord = examService.getExamRecordById(id);
+//        log.info("获取id={}考试记录详情接口调用结束，返回信息为：{}", id, examRecord);
 
-        return Result.success(examRecord);
+//        return Result.success(examRecord);
+        return Result.success(null);
     }
 
     /**
@@ -71,8 +73,9 @@ public class ExamRecordController {
     @Operation(summary = "删除考试记录", description = "根据ID删除指定的考试记录")  // API描述
     public Result<Void> deleteExamRecord(
             @Parameter(description = "考试记录ID") @PathVariable Integer id) {
-
-         return Result.error("删除失败");
+        examRecordService.removeExamRecordById(id);
+        log.info("删除id={}的考试记录接口调用结束");
+         return Result.success("删除成功!");
     }
 
     /**
@@ -90,7 +93,8 @@ public class ExamRecordController {
             @Parameter(description = "显示数量限制，可选，不传则返回所有记录") @RequestParam(required = false) Integer limit
     ) {
         // 使用优化的查询方法，避免N+1查询问题
-
-        return Result.success(null);
+        List<ExamRankingVO> rankingVOS = examRecordService.rankList(paperId, limit);
+        log.info("查询考试排行榜数据结束，返回数据为：{}", rankingVOS);
+        return Result.success(rankingVOS);
     }
 } 
