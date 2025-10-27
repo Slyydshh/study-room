@@ -13,5 +13,9 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements UserService {
-
+    @Override
+    public boolean isAdmin(Long userId) {
+        User user = this.getById(userId);
+        return user != null && "admin".equals(user.getRole());
+    }
 } 

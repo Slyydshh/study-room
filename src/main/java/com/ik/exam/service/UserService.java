@@ -8,6 +8,6 @@ import com.baomidou.mybatisplus.extension.service.IService;
  * 定义用户相关的业务方法
  */
 public interface UserService extends IService<User> {
-    
+    boolean isAdmin (Long userId);
 
 } 
