@@ -75,7 +75,7 @@ public class ExamController {
     public Result<ExamRecord> getExamRecordById(
             @Parameter(description = "考试记录ID") @PathVariable Integer id) {
         ExamRecord examRecord = examService.getExamRecordDetail(id);
-        log.info("考试记录详情接口调用结束,获取考试记录信息为：{ }",examRecord);
+        log.info("考试记录详情接口调用结束,获取考试记录信息为：{}",examRecord);
         return Result.success(examRecord);
     }
 
