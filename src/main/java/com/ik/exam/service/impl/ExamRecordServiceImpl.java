@@ -76,7 +76,10 @@ public class ExamRecordServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRec
         //填充考试记录的试卷信息
         examRecordPage.getRecords().forEach(e ->e.setPaper(paperMap.get(e.getExamId().longValue())));
     }
-
+    /**
+     * 删除考试记录
+     * @param id
+     */
     @Override
     public void removeExamRecordById(Integer id) {
         //前置校验
@@ -93,7 +96,11 @@ public class ExamRecordServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRec
         //删除子数据
         answerRecordMapper.delete(new LambdaQueryWrapper<AnswerRecord>().eq(AnswerRecord::getExamRecordId,id));
     }
-
+    /**
+     * 查询考试记录排行榜
+     * @param paperId
+     * @param limit
+     */
     @Override
     public List<ExamRankingVO> rankList(Integer paperId, Integer limit) {
         List<ExamRankingVO> rankingVOS = examRecordMapper.queryRank(paperId, limit);
