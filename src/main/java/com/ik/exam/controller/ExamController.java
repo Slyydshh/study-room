@@ -52,6 +52,8 @@ public class ExamController {
     public Result<Void> submitAnswers(
             @Parameter(description = "考试记录ID") @PathVariable Integer examRecordId, 
             @RequestBody List<SubmitAnswerVo> answers) {
+        examService.submitAnswers(examRecordId, answers);
+        log.info("已经完成id={}考试记录的提交！！", examRecordId);
         return Result.success("答案提交成功");
     }
 

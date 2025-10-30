@@ -3,6 +3,9 @@ package com.ik.exam.service;
 import com.ik.exam.entity.ExamRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ik.exam.vo.StartExamVo;
+import com.ik.exam.vo.SubmitAnswerVo;
+
+import java.util.List;
 
 /**
  * 考试服务接口
@@ -19,5 +22,19 @@ public interface ExamService extends IService<ExamRecord> {
      * @return
      */
     ExamRecord saveExam(StartExamVo startExamVo);
-} 
+
+    /**
+     * 提交考试记录业务
+     * @param examRecordId
+     * @param answers
+     */
+    void submitAnswers(Integer examRecordId, List<SubmitAnswerVo> answers);
+
+    /**
+     * AI智能判卷功能
+     * @param examRecordId
+     * @return
+     */
+    ExamRecord gradeExam(Integer examRecordId);
+}
  

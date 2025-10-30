@@ -7,10 +7,12 @@ import com.ik.exam.entity.Paper;
 import com.ik.exam.entity.Question;
 import com.ik.exam.mapper.AnswerRecordMapper;
 import com.ik.exam.mapper.ExamRecordMapper;
+import com.ik.exam.service.AnswerRecordService;
 import com.ik.exam.service.ExamService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.ik.exam.service.PaperService;
 import com.ik.exam.vo.StartExamVo;
+import com.ik.exam.vo.SubmitAnswerVo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,7 @@ import org.springframework.util.ObjectUtils;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 
@@ -32,6 +35,9 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     private PaperService paperService;
     @Autowired
     private AnswerRecordMapper answerRecordMapper;
+    @Autowired
+    private AnswerRecordService answerRecordService;
+
     /**
      * 获取考试详情
      * @param examId
@@ -98,5 +104,142 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
         save(examRecord);
         //返回对应的考试记录
         return examRecord;
+    }
+
+    /**
+     * 提交考试记录并且进行判断调用
+     * @param examRecordId
+     * @param answers
+     */
+    @Override
+    public void submitAnswers(Integer examRecordId, List<SubmitAnswerVo> answers) {
+        //将集合转成AnswerRecord对象集合
+        if (ObjectUtils.isEmpty( answers)) {
+            List<AnswerRecord> answerRecordList = answers.stream().map(vo ->new AnswerRecord(examRecordId,vo.getQuestionId(),vo.getUserAnswer()))
+                    .collect(Collectors.toList());
+            //批量保存
+            answerRecordService.saveBatch(answerRecordList);
+        }
+        //修改考试记录
+        ExamRecord examRecord = getById(examRecordId);
+        examRecord.setEndTime(LocalDateTime.now());
+        examRecord.setStatus("已完成");
+        updateById(examRecord);
+
+        //完成判卷
+        gradeExam(examRecordId);
+    }
+
+    /**
+     * AI智能判卷功能
+     * @param examRecordId
+     * @return
+     */
+    @Override
+    public ExamRecord gradeExam(Integer examRecordId) {
+        //获取考试信息
+        ExamRecord examRecord = getExamRecordDetail(examRecordId);
+        //校验考试记录的试卷是否被删除
+        Paper paper = examRecord.getPaper();
+        if (paper == null){
+            examRecord.setStatus("已批阅");
+            //AI评价
+            examRecord.setAnswers("考试对应试卷已经被删除，无法判卷！");
+            examRecord.setScore(0);
+            updateById(examRecord);
+            log.warn("考试没有正常判卷，原因id={}的考试记录已经被删除！", examRecordId);
+            return examRecord;
+        }
+        //校验提交的试卷记录是否为空
+        List<AnswerRecord> answerRecords = examRecord.getAnswerRecords();
+        if (ObjectUtils.isEmpty(answerRecords)) {
+            //白卷
+            examRecord.setStatus("已批阅");
+            //AI评价
+            examRecord.setAnswers("学生提交答题信息为空！直接判0！");
+            examRecord.setScore(0);
+            updateById(examRecord);
+            log.warn("id={}的考试因学生提交为白卷！直接判0！", examRecordId);
+            return examRecord;
+        }
+        //记录正确题目数量和分数
+        //正确数量
+        int correctCount = 0;
+        //总分数
+        int totalScore = 0;
+        Map<Long, Question> questionMap = paper.getQuestions().stream().collect(Collectors.toMap(Question::getId, q->q));
+        //判卷
+        for (AnswerRecord answerRecord : answerRecords) {
+            //正确题目
+            Question question = questionMap.get(answerRecord.getQuestionId().longValue());
+            if (question == null) {
+                log.warn("id={}的考试记录对应的id={}的题目不存在！", examRecordId, answerRecord.getQuestionId());
+                continue;
+            }
+            //正确答案
+            String trueAnswer = question.getAnswer().getAnswer();
+            //用户答案
+            String userAnswer = answerRecord.getUserAnswer();
+            if ("JUDGE".equals(question.getType())) {
+                userAnswer = judgeTF(userAnswer);
+            }
+            try {
+                //非简答题
+                if(!"TEXT".equals(question.getType())) {
+                    if(userAnswer.equals(trueAnswer)) {
+                        answerRecord.setIsCorrect(1);
+                        answerRecord.setScore(question.getPaperScore().intValue());
+                    } else {
+                        answerRecord.setIsCorrect(0);
+                        answerRecord.setScore(0);
+                    }
+                } else {
+                    //简答题
+
+                }
+            }catch (Exception e) {
+                answerRecord.setIsCorrect(0);
+                answerRecord.setScore(0);
+                answerRecord.setAiCorrection("判卷过程系统异常！按0分计算，请稍后再试！");
+            }
+            //计算得分和题目数量
+            totalScore += answerRecord.getScore();
+            if (answerRecord.getIsCorrect() == 1) {
+                correctCount++;
+            }
+        }
+        //更新数据
+        answerRecordService.updateBatchById(answerRecords);
+        //AI点评
+        String summary = "AI评价";
+        //更新考试记录
+        examRecord.setScore(totalScore);
+        examRecord.setAnswers(summary);
+        examRecord.setStatus("已批阅");
+        updateById(examRecord);
+        return examRecord;
+    }
+
+    //判断题
+    private String judgeTF(String userAnswer) {
+        userAnswer = userAnswer.toUpperCase();
+        switch (userAnswer) {
+            case "T":
+            case "TRUE" :
+            case "对" :
+            case "正确":
+            case "1":
+                return "TRUE";
+
+            case "F":
+            case "FALSE" :
+            case "错" :
+            case "错误":
+            case "0":
+            case "不对":
+                return "FALSE";
+            default:
+                return userAnswer;
+        }
     }
 }
