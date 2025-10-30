@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
@@ -15,6 +16,7 @@ import java.util.List;
 @TableName("categories")
 @Schema(description = "题目分类信息")
 @AllArgsConstructor
+@NoArgsConstructor
 public class Category extends BaseEntity {
     // private Long id;
     // private String name;

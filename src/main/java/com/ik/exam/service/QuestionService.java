@@ -1,7 +1,9 @@
 package com.ik.exam.service;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ik.exam.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ik.exam.vo.QuestionQueryVo;
 
 /**
  * 题目业务服务接口 - 定义题目相关的业务逻辑
@@ -29,4 +31,16 @@ import com.baomidou.mybatisplus.extension.service.IService;
 public interface QuestionService extends IService<Question> {
 
 
+    /**
+     * 分页查询题目列表 方案二 进行分步查询
+     * 功能：根据查询条件分页查询题目信息
+     * */
+    void queryQuestionListByPage(Page<Question> questionPage, QuestionQueryVo questionQueryVo);
+
+    /**
+     * 分页查询题目列表 方案三 java代码进行处理
+     * @param questionPage 分页对象
+     * @param questionQueryVo 查询条件对象
+     * */
+    void queryQuestionListByStream(Page<Question> questionPage, QuestionQueryVo questionQueryVo);
 } 
