@@ -1,6 +1,10 @@
 server:
     port: 8080
 
+logging:
+    level:
+        root: info
+
 
 spring:
     datasource:
@@ -20,6 +24,14 @@ spring:
             enabled: true
             max-file-size: 100MB
             max-request-size: 100MB
+
+
+    #配置redis
+    data:
+        redis:
+          host: 192.168.174.100
+          port: 6379
+
 
 
 #用于打印框架生成的sql语句，便于调试

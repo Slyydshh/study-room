@@ -5,6 +5,8 @@ import com.ik.exam.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.ik.exam.vo.QuestionQueryVo;
 
+import java.util.List;
+
 /**
  * 题目业务服务接口 - 定义题目相关的业务逻辑
  * 
@@ -43,4 +45,23 @@ public interface QuestionService extends IService<Question> {
      * @param questionQueryVo 查询条件对象
      * */
     void queryQuestionListByStream(Page<Question> questionPage, QuestionQueryVo questionQueryVo);
-} 
+
+    /**
+     * 根据ID查询题目详情
+     * @param id 题目ID
+     * @return 题目对象
+    */
+    Question getQuestionById(Long id);
+
+    //保存题目信息
+    void saveQuestion(Question question);
+
+    //更新题目信息
+    void updateQuestion(Question question);
+
+    //删除题目信息
+    void removeQuestion(Long id);
+
+    //查询热门题目
+    List<Question> getPopularQuestions(Integer size);
+}
