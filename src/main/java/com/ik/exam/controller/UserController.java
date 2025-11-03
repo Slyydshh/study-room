@@ -3,6 +3,8 @@ package com.ik.exam.controller;
 
 import com.aliyuncs.utils.StringUtils;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ik.exam.common.Result;
 import com.ik.exam.entity.User;
 import com.ik.exam.service.UserService;
@@ -61,11 +63,17 @@ public class UserController {
         if (!loginRequestVo.getPassword().equals(user.getPassword())) {
             return Result.error("密码错误");
         }
+        // 5. 状态校验
+        if (!"active".equals(user.getStatus())) {
+            // 添加日志记录
+            log.warn("Account disabled message: 账号已被封禁，请联系管理员");
+            return Result.error("账号已被封禁，请联系管理员");
+        }
 
-        // 5. 生成token
+        // 6. 生成token
         String token = JwtUtil.generateToken(Math.toIntExact(user.getId()),user.getUsername());
 
-        // 6. 构造返回结果
+        // 7. 构造返回结果
         LoginResponseVo responseVo = new LoginResponseVo();
         responseVo.setUserId(user.getId());
         responseVo.setUsername(user.getUsername());
@@ -204,4 +212,21 @@ public class UserController {
         boolean deleteResult = userService.removeById(userId);
         return Result.success(deleteResult);
     }
-} 
+    /**
+     * 查询所有用户列表
+     * @param page 页码，默认1
+     * @param size 每页大小，默认10
+     * @return 用户列表分页数据
+     */
+    @GetMapping("/list")
+    @Operation(summary = "查询所有用户", description = "分页获取所有用户的详细信息，不分角色")
+    public Result<IPage<User>> getAllUsers(
+            @Parameter(description = "页码，默认1") @RequestParam(defaultValue = "1") Integer page,
+            @Parameter(description = "每页大小，默认10") @RequestParam(defaultValue = "10") Integer size) {
+
+        Page<User> pageObj = new Page<>(page, size);
+        IPage<User> result = userService.getAllUsers(pageObj);
+
+        return Result.success(result);
+    }
+}

@@ -1,5 +1,7 @@
 package com.ik.exam.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ik.exam.entity.User;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -9,5 +11,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
  */
 public interface UserService extends IService<User> {
     boolean isAdmin (Long userId);
-
+    IPage<User> getAllUsers(Page<User> page);
 } 
