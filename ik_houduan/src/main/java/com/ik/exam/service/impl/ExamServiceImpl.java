@@ -1,5 +1,6 @@
 package com.ik.exam.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ik.exam.entity.AnswerRecord;
 import com.ik.exam.entity.ExamRecord;
@@ -10,6 +11,7 @@ import com.ik.exam.mapper.ExamRecordMapper;
 import com.ik.exam.service.AnswerRecordService;
 import com.ik.exam.service.ExamService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ik.exam.service.KimiAiService;
 import com.ik.exam.service.PaperService;
 import com.ik.exam.vo.StartExamVo;
 import com.ik.exam.vo.SubmitAnswerVo;
@@ -37,6 +39,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     private AnswerRecordMapper answerRecordMapper;
     @Autowired
     private AnswerRecordService answerRecordService;
+    @Autowired
+    private KimiAiService kimiAiService;
 
     /**
      * 获取考试详情
@@ -112,9 +116,9 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
      * @param answers
      */
     @Override
-    public void submitAnswers(Integer examRecordId, List<SubmitAnswerVo> answers) {
+    public void submitExam(Integer examRecordId, List<SubmitAnswerVo> answers) throws InterruptedException {
         //将集合转成AnswerRecord对象集合
-        if (ObjectUtils.isEmpty( answers)) {
+        if (!ObjectUtils.isEmpty( answers)) {
             List<AnswerRecord> answerRecordList = answers.stream().map(vo ->new AnswerRecord(examRecordId,vo.getQuestionId(),vo.getUserAnswer()))
                     .collect(Collectors.toList());
             //批量保存
@@ -136,7 +140,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
      * @return
      */
     @Override
-    public ExamRecord gradeExam(Integer examRecordId) {
+    public ExamRecord gradeExam(Integer examRecordId) throws InterruptedException {
         //获取考试信息
         ExamRecord examRecord = getExamRecordDetail(examRecordId);
         //校验考试记录的试卷是否被删除
@@ -152,6 +156,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
         }
         //校验提交的试卷记录是否为空
         List<AnswerRecord> answerRecords = examRecord.getAnswerRecords();
+        System.out.println("试卷记录！！！！！！！！！！！！！！！！！！！！！！！！！！！！");
+        System.out.println(answerRecords);
         if (ObjectUtils.isEmpty(answerRecords)) {
             //白卷
             examRecord.setStatus("已批阅");
@@ -195,7 +201,28 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
                     }
                 } else {
                     //简答题
-
+                    //ai判断
+                    String prompt = kimiAiService.buildGradingPrompt(question, userAnswer, question.getPaperScore().intValue());
+                    String result = kimiAiService.callKimiAI(prompt);
+                    JSONObject jsonObject = JSONObject.parseObject(result);
+                    //ai给分数
+                    Integer aiScore = jsonObject.getInteger("score");
+                    if (aiScore >= question.getPaperScore().intValue()) {
+                        //完全正确
+                        answerRecord.setScore(question.getPaperScore().intValue());
+                        answerRecord.setIsCorrect(1);
+                        answerRecord.setAiCorrection(jsonObject.getString("feedback"));
+                    } else if (aiScore <= 0){
+                        //完全错误
+                        answerRecord.setScore(0);
+                        answerRecord.setIsCorrect(0);
+                        answerRecord.setAiCorrection(jsonObject.getString("reason"));
+                    } else {
+                        //部分正确
+                        answerRecord.setScore(aiScore);
+                        answerRecord.setIsCorrect(2);
+                        answerRecord.setAiCorrection(jsonObject.getString("reason"));
+                    }
                 }
             }catch (Exception e) {
                 answerRecord.setIsCorrect(0);
@@ -211,7 +238,9 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
         //更新数据
         answerRecordService.updateBatchById(answerRecords);
         //AI点评
-        String summary = "AI评价";
+        String summaryPrompt = kimiAiService.buildSummaryPrompt(totalScore, paper.getTotalScore().intValue(), paper.getQuestionCount(), correctCount);
+        String summary = kimiAiService.callKimiAI(summaryPrompt);
+
         //更新考试记录
         examRecord.setScore(totalScore);
         examRecord.setAnswers(summary);

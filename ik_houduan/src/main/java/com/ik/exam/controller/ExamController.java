@@ -38,7 +38,7 @@ public class ExamController {
     @Operation(summary = "开始考试", description = "学生开始考试，创建考试记录并返回试卷内容")  // API描述
     public Result<ExamRecord> startExam(@RequestBody StartExamVo startExamVo) {
         ExamRecord examRecord = examService.saveExam(startExamVo);
-        log.info("开始考试接口调用结束：创建考试对象为：{}  ");
+        log.info("开始考试接口调用结束：创建考试对象为：{}  ", examRecord);
         return Result.success(examRecord, "考试开始成功");
     }
 
@@ -51,8 +51,8 @@ public class ExamController {
     @Operation(summary = "提交考试答案", description = "学生提交考试答案，系统记录答题情况")  // API描述
     public Result<Void> submitAnswers(
             @Parameter(description = "考试记录ID") @PathVariable Integer examRecordId, 
-            @RequestBody List<SubmitAnswerVo> answers) {
-        examService.submitAnswers(examRecordId, answers);
+            @RequestBody List<SubmitAnswerVo> answers) throws InterruptedException {
+        examService.submitExam(examRecordId, answers);
         log.info("已经完成id={}考试记录的提交！！", examRecordId);
         return Result.success("答案提交成功");
     }
@@ -64,8 +64,9 @@ public class ExamController {
     @PostMapping("/{examRecordId}/grade")  // 处理POST请求
     @Operation(summary = "AI自动批阅", description = "使用AI技术自动批阅试卷，特别是简答题的智能评分")  // API描述
     public Result<ExamRecord> gradeExam(
-            @Parameter(description = "考试记录ID") @PathVariable Integer examRecordId) {
-
+            @Parameter(description = "考试记录ID") @PathVariable Integer examRecordId) throws InterruptedException {
+        ExamRecord examRecord = examService.gradeExam(examRecordId);
+        log.info("完成了指定id={}考试记录的判卷！", examRecordId);
         return Result.success(null, "试卷批阅完成");
     }
 

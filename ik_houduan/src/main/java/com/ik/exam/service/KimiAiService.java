@@ -1,6 +1,7 @@
 package com.ik.exam.service;
 
 
+import com.ik.exam.entity.Question;
 import com.ik.exam.vo.AiGenerateRequestVo;
 
 /**
@@ -17,4 +18,15 @@ public interface KimiAiService {
      * @return        模型反馈的结果
      */
     String callKimiAI(String prompt) throws InterruptedException;
+
+    /**
+     *生成判断简答题的提示词
+     */
+    String buildGradingPrompt(Question question, String userAnswer, Integer maxScore);
+
+    /**
+     *生成考试点评提示词
+     */
+    String buildSummaryPrompt(Integer totalScore,Integer maxScore,Integer qustionCount,Integer correctCount);
+
 } 

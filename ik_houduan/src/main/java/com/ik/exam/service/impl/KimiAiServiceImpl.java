@@ -2,6 +2,7 @@ package com.ik.exam.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
 import com.ik.exam.config.properties.KimiApiProperties;
+import com.ik.exam.entity.Question;
 import com.ik.exam.service.KimiAiService;
 import com.ik.exam.vo.AiGenerateRequestVo;
 import lombok.extern.slf4j.Slf4j;
@@ -192,36 +193,6 @@ public class KimiAiServiceImpl implements KimiAiService {
                 }
 
                 //成功
-                /**
-                 * {
-                 *     "model": "moonshot-v1-8k-vision-preview",
-                 *     "messages":
-                 *     [
-                 *         {
-                 *             "role": "system",
-                 *             "content": "你是 Kimi，由 Moonshot AI 提供的人工智能助手，你更擅长中文和英文的对话。你会为用户提供安全，有帮助，准确的回答。同时，你会拒绝一切涉及恐怖主义，种族歧视，黄色暴力等问题的回答。Moonshot AI 为专有名词，不可翻译成其他语言。"
-                 *         },
-                 *         {
-                 *             "role": "user",
-                 *             "content":
-                 *             [
-                 *                 {
-                 *                     "type": "image_url",
-                 *                     "image_url":
-                 *                     {
-                 *                         "url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABhCAYAAAApxKSdAAAACXBIWXMAACE4AAAhOAFFljFgAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAUUSURBVHgB7Z29bhtHFIWPHQN2J7lKqnhYpYvpIukCbJEAKQJEegLReYFIT0DrCSI9QEDqCSIDaQIEIOukiJwyza5SJWlId3FFz+HuGmuSSw6p+dlZ3g84luhdUeI9M3fmziyXgBCUe/DHYY0Wj/tgWmjV42zFcWe4MIBBPNJ6qqW0uvAbXFvQgKzQK62bQhkaCIPc10q1Zi3XH1o/IG9cwUm0RogrgDY1KmLgHYX9DvyiBvDYI77XmiD+oLlQHw7hIDoCMBOt1U9w0BsU9mOAtaUUFk3oQoIfzAQFCf5dNMEdTFCQ4NtQih1NSIGgf3ibxOJt5UrAB1gNK72vIdjiI61HWr+YnNxDXK0rJiULsV65GJeiIescLSTTeobKSutiCuojX8kU3MBx4I3WeNVBBRl4fWiCyoB8v2JAAkk9PmDwT8sH1TEghRjgC27scCx41wO43KAg+ILxTvhNaUACwTc04Z0B30LwzTzm5Rjw3sgseIG1wGMawMBPIOQcqvzrNIMHOg9Q5KK953O90/rFC+BhJRH8PQZ+fu7SjC7HAIV95yu99vjlxfvBJx8nwHd6IfNJAkccOjHg6OgIs9lsra6vr2GTNE03/k7q8HAhyJ/2gM9O65/4kT7/mwEcoZwYsPQiV3BwcABb9Ho9KKU2njccDjGdLlxx+InBBPBAAR86ydRPaIC9SASi3+8bnXd+fr78nw8NJ39uDJjXAVFPP7dp/VmWLR9g6w6Huo/IOTk5MTpvZesn/93AiP/dXCwd9SyILT9Jko3n1bZ+8s8rGPGvoVHbEXcPMM39V1dX9Qd/19PPNxta959D4HUGF0RrAFs/8/8mxuPxXLUwtfx2WX+cxdivZ3DFA0SKldZPuPTAKrikbOlMOX+9zFu/Q2iAQoSY5H7mfeb/tXCT8MdneU9wNNCuQUXZA0ynnrUznyqOcrspUY4BJunHqPU3gOgMsNr6G0B0BpgUXrG0fhKVAaaF1/HxMWIhKgNMcj9Tz82Nk6rVGdav/tJ5eraJ0Wi01XPq1r/xOS8uLkJc6XYnRTMNXdf62eIvLy+jyftVghnQ7Xahe8FW59fBTRYOzosDNI1hJdz0lBQkBflkMBjMU5iL13pXRb8fYAJrB/a2db0oFHthAOEUliaYFHE+aaUBdZsvvFhApyM0idYZwOCvW4JmIWdSzPmidQaYrAGZ7iX4oFUGnJ2dGdUCTRqMozeANQCLsE6nA10JG/0Mx4KmDMbBCjEWR2yxu8LAM98vXelmCA2ovVLCI8EMYODWbpbvCXtTBzQVMSAwYkBgxIDAtNKAXWdGIRADAiMpKDA0IIMQikx6QGDEgMCIAYGRMSAsMgaEhgbcQgjFa+kBYZnIGBCWWzEgLPNBOJ6Fk/aR8Y5ZCvktKwX/PJZ7xoVjfs+4chYU11tK2sE85qUBLyH4Zh5z6QHhGPOf6r2j+TEbcgdFP2RaHX5TrYQlDflj5RXE5Q1cG/lWnhYpReUGKdUewGnRmhvnCJbgmxey8sHiZ8iwF3AsUBBckKHI/SWLq6HsBc8huML4DiK80D6WnBqLzN68UFCmopheYJOVYgcU5FOVbAVfYUcUZGoaLPglCtITdg2+tZUFBTFh2+ArWEYh/7z0WIIQSiM43lt5AWAmWhLHylN4QmkNEXfAbGqEQKsHSfHLYwiSq8AnaAAKeaW3D8VbijwNW5nh3IN9FPI/jnpaPKZi2/SfFuJu4W3x9RqWL+N5C+7ruKpBAgLkAAAAAElFTkSuQmCC"
-                 *                     }
-                 *                 },
-                 *                 {
-                 *                     "type": "text",
-                 *                     "text": "请描述这个图片"
-                 *                 }
-                 *             ]
-                 *         }
-                 *     ],
-                 *     "temperature": 0.6
-                 * }
-                 */
                 String content = resultObject.getJSONArray("choices").
                         getJSONObject(0).getJSONObject("message").getString("content");
                 if (ObjectUtils.isEmpty(content)) {
@@ -242,6 +213,92 @@ public class KimiAiServiceImpl implements KimiAiService {
         }
         //循环中, 没有正确的结果返回, 都是失败的!
         throw new RuntimeException("已经重试了%s次调用kimi的模型,但是依然没有正确的返回结果!".formatted(prompt));
+    }
+
+    /**
+     * 生成判断简答题的提示词
+     * @param question
+     * @param userAnswer
+     * @param maxScore
+     * @return
+     */
+    @Override
+    public String buildGradingPrompt(Question question, String userAnswer, Integer maxScore) {
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("你是一名专业的考试阅卷老师，请对以下进行判卷：\n\n");
+
+        prompt.append("【题目信息】\n");
+        prompt.append("题型：").append(getQuestionTypeText(question.getType())).append("\n");
+        prompt.append("题目：").append(question.getTitle()).append("\n");
+        prompt.append("标准答案：").append(question.getAnswer().getAnswer()).append("\n");
+        prompt.append("满分：").append(maxScore).append("分\n\n");
+
+        prompt.append("【用户答案】\n");
+        prompt.append(userAnswer.trim().isEmpty() ? "(未作答)" : userAnswer).append("\n\n");
+
+        prompt.append("【判卷要求】\n");
+        if ("CHOICE".equals(question.getType()) || "JUDGE".equals(question.getType())){
+            prompt.append("- 客观题：答案完全正确得满分，答案错误得0分\n");
+        } else if ("TEXT".equals(question.getType())){
+            prompt.append("- 主观题：根据答案的准确性、完整性、逻辑性进行评价\n");
+            prompt.append("- 答案要点正确且完整：80-100%分数\n");
+            prompt.append("- 答案基本正确但不完整：60-80%分数\n");
+            prompt.append("- 答案部分正确：30-60%分数\n");
+            prompt.append("- 答案完全错误或未作答：0分\n");
+        }
+
+        prompt.append("\n请按以下JSON格式返回判卷结果\n");
+        prompt.append("{\n");
+        prompt.append("  \"score\": 实际得分(整数),\n");
+        prompt.append("  \"feedback\": \"具体的评价反馈(50字以内)\",\n");
+        prompt.append("  \"reason\": \"扣分原因或得分依据(30字以内)\"\n");
+        prompt.append("}");
+        return prompt.toString();
+    }
+
+    /**
+     * 获取题目类型文本
+     * @param type
+     * @return
+     */
+    private String getQuestionTypeText(String type){
+        Map<String, String> typeMap = new HashMap<>();
+        typeMap.put("CHOICE", "选择题");
+        typeMap.put("JUDGE", "判断题");
+        typeMap.put("TEXT", "简答题");
+        return typeMap.getOrDefault(type, "未知题型");
+    }
+
+    /**
+     * 生成考试点评的提示词
+     * @param totalScore
+     * @param maxScore
+     * @param qustionCount
+     * @param correctCount
+     * @return
+     */
+    @Override
+    public String buildSummaryPrompt(Integer totalScore, Integer maxScore, Integer qustionCount, Integer correctCount) {
+        double percentage = (double) totalScore / maxScore * 100;
+
+        StringBuilder prompt = new StringBuilder();
+        prompt.append("你是一名资深的教育专家，请为学生的考试表现提供专业的总评和学习建议：\n\n");
+
+        prompt.append("【考试成绩】\n");
+        prompt.append("总得分：").append(totalScore).append("/").append(maxScore).append("分\n");
+        prompt.append("得分率：").append(String.format("%.1f", percentage)).append("%\n");
+        prompt.append("题目总数：").append(qustionCount).append("道\n");
+        prompt.append("答对题数：").append(correctCount).append("道\n\n");
+
+        prompt.append("【要求】\n");
+        prompt.append("请提供一份150字左右的考试总评，包括：\n");
+        prompt.append("1. 对本次考试表现的客观评价\n");
+        prompt.append("2. 指出优势和不足之处\n");
+        prompt.append("3. 提供具体的学习建议和改进方向\n");
+        prompt.append("4. 给予鼓励和激励\n\n");
+
+        prompt.append("请直接返回总评内容，无需特殊格式：\n");
+        return prompt.toString();
     }
 
 } 
