@@ -29,9 +29,9 @@
           </el-select>
         </el-col>
         <el-col :span="8">
-          <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-          <el-button @click="resetSearch" icon="Refresh">重置</el-button>
-          <el-button type="success" @click="showUploadDialog" icon="Plus">上传视频</el-button>
+          <el-button type="primary" @click="handleSearch" icon="Search" plain>搜索</el-button>
+          <el-button @click="resetSearch" icon="Refresh" plain>重置</el-button>
+          <el-button type="success" @click="showUploadDialog" icon="Plus" plain>上传视频</el-button>
         </el-col>
       </el-row>
     </div>
@@ -71,15 +71,15 @@
         <el-table-column label="操作" width="400" fixed="right">
           <template #default="scope">
             <div class="operation-buttons">
-              <el-button size="small" @click="previewVideo(scope.row)" icon="VideoPlay">预览</el-button>
-              <el-button size="small" @click="editVideo(scope.row)" icon="Edit">编辑</el-button>
+              <el-button size="small" @click="previewVideo(scope.row)" icon="VideoPlay" plain>预览</el-button>
+              <!-- <el-button size="small" @click="editVideo(scope.row)" icon="Edit" plain>编辑</el-button> -->
               <el-button v-if="scope.row.status === 0" size="small" type="success"
-                @click="auditVideoAction(scope.row, 1)" icon="Check">通过</el-button>
+                @click="auditVideoAction(scope.row, 1)" icon="Check" plain>通过</el-button>
               <el-button v-if="scope.row.status === 0" size="small" type="warning" @click="showRejectDialog(scope.row)"
-                icon="Close">拒绝</el-button>
+                icon="Close" plain>拒绝</el-button>
               <el-button v-if="scope.row.status === 1" size="small" type="warning"
-                @click="offlineVideoAction(scope.row)" icon="Bottom">下架</el-button>
-              <el-button size="small" type="danger" @click="deleteVideoAction(scope.row)" icon="Delete">删除</el-button>
+                @click="offlineVideoAction(scope.row)" icon="Bottom" plain>下架</el-button>
+              <el-button size="small" type="danger" @click="deleteVideoAction(scope.row)" icon="Delete" plain>删除</el-button>
             </div>
           </template>
         </el-table-column>

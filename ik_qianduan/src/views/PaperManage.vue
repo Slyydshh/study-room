@@ -10,16 +10,16 @@
           @clear="getPaperList"
           @keyup.enter="handleSearch"
         />
-        <el-button type="primary" @click="handleSearch" :icon="Search">搜索</el-button>
+        <el-button type="primary" @click="handleSearch" :icon="Search" plain>搜索</el-button>
         <el-button 
           type="danger" 
           @click="handleBatchDelete" 
           :icon="Delete"
-          :disabled="selectedPapers.length === 0"
+          :disabled="selectedPapers.length === 0" plain
         >
           批量删除 ({{ selectedPapers.length }})
         </el-button>
-        <el-button type="primary" @click="goToCreatePage" :icon="Plus" class="create-btn">创建新试卷</el-button>
+        <el-button type="primary" @click="goToCreatePage" :icon="Plus" class="create-btn" plain>创建新试卷</el-button>
       </div>
     </div>
     
@@ -54,10 +54,10 @@
         </el-table-column>
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="{ row }">
-            <el-button v-if="row.status === 'DRAFT' || row.status === '待发布'" size="small" type="success" @click="updateStatus(row, 'PUBLISHED')" :icon="CaretRight">发布</el-button>
-            <el-button v-if="row.status === 'PUBLISHED'" size="small" type="warning" @click="updateStatus(row, 'DRAFT')" :icon="VideoPause">停止</el-button>
-            <el-button size="small" type="primary" @click="editPaper(row)" :icon="Edit">编辑</el-button>
-            <el-button size="small" type="danger" @click="deletePaper(row)" :icon="Delete">删除</el-button>
+            <el-button v-if="row.status === 'DRAFT' || row.status === '待发布'" size="small" type="success" @click="updateStatus(row, 'PUBLISHED')" :icon="CaretRight" plain>发布</el-button>
+            <el-button v-if="row.status === 'PUBLISHED'" size="small" type="warning" @click="updateStatus(row, 'DRAFT')" :icon="VideoPause" plain>停止</el-button>
+            <el-button size="small" type="primary" @click="editPaper(row)" :icon="Edit" plain>编辑</el-button>
+            <el-button size="small" type="danger" @click="deletePaper(row)" :icon="Delete" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>

@@ -21,8 +21,8 @@
           </el-select>
         </el-col>
         <el-col :span="6">
-          <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-          <el-button @click="resetSearch" icon="Refresh">重置</el-button>
+          <el-button type="primary" @click="handleSearch" icon="Search" plain>搜索</el-button>
+          <el-button @click="resetSearch" icon="Refresh" plain>重置</el-button>
         </el-col>
       </el-row>
     </div>
@@ -47,15 +47,15 @@
         <el-table-column prop="createTime" label="创建时间" width="180" />
         <el-table-column label="操作" width="250" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="editUser(scope.row)" icon="Edit">编辑</el-button>
+            <el-button size="small" @click="editUser(scope.row)" icon="Edit" plain>编辑</el-button>
             <el-button 
               size="small" 
               :type="scope.row.status === 1 ? 'warning' : 'success'"
-              @click="toggleUserStatus(scope.row)"
+              @click="toggleUserStatus(scope.row)" plain
             >
               {{ scope.row.status === 1 ? '禁用' : '启用' }}
             </el-button>
-            <el-button size="small" type="danger" @click="deleteUser(scope.row)" icon="Delete">删除</el-button>
+            <el-button size="small" type="danger" @click="deleteUser(scope.row)" icon="Delete" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -90,8 +90,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="editDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleUpdate" :loading="updating">确定</el-button>
+        <el-button @click="editDialogVisible = false" plain>取消</el-button>
+        <el-button type="primary" @click="handleUpdate" :loading="updating" plain>确定</el-button>
       </template>
     </el-dialog>
   </div>

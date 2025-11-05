@@ -4,7 +4,7 @@
       <el-alert
         title="操作提示"
         type="info"
-        description="管理考试题目分类，支持两级分类。删除分类前请确保该分类下没有子分类和考试题目。"
+        description="你可对考试题目分类进行管理，该功能支持设置两级分类。删除分类时请注意，需先确认当前分类下没有子分类和考试题目，避免操作失败。"
         show-icon
         :closable="false">
       </el-alert>
@@ -17,29 +17,29 @@
         style="width: 100%"
         row-key="id"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
-        <el-table-column prop="id" label="ID" width="80"></el-table-column>
-        <el-table-column prop="name" label="分类名称" min-width="200"></el-table-column>
-        <el-table-column label="级别" width="80">
+        <el-table-column prop="id" label="ID" width="200"></el-table-column>
+        <el-table-column prop="name" label="分类名称" min-width="100"></el-table-column>
+        <el-table-column label="级别" width="120">
           <template #default="scope">
             <el-tag :type="scope.row.parentId === 0 ? 'primary' : 'success'">
               {{ scope.row.parentId === 0 ? '一级' : '二级' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="sort" label="排序" width="100"></el-table-column>
-        <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip></el-table-column>
+        <el-table-column prop="sort" label="排序" width="200px"></el-table-column>
+        <!-- <el-table-column prop="description" label="描述" min-width="200" show-overflow-tooltip></el-table-column> -->
         <el-table-column prop="createTime" label="创建时间" width="170" />
         
         <el-table-column label="操作" width="320" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="viewCategory(scope.row)">查看</el-button>
-            <el-button size="small" type="primary" @click="editCategory(scope.row)">编辑</el-button>
+            <el-button size="small" @click="viewCategory(scope.row)" plain>查看</el-button>
+            <el-button size="small" type="primary" @click="editCategory(scope.row)" plain>编辑</el-button>
             <el-button 
               v-if="scope.row.parentId === 0 && (scope.row.name === '选择题' || scope.row.name === '判断题' || scope.row.name === '简答题')"
               size="small" 
               type="success" 
-              @click="addSubCategory(scope.row)">添加子分类</el-button>
-            <el-button size="small" type="danger" @click="deleteCategory(scope.row)">删除</el-button>
+              @click="addSubCategory(scope.row)" plain>添加子分类</el-button>
+            <el-button size="small" type="danger" @click="deleteCategory(scope.row)" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>

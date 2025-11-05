@@ -3,8 +3,8 @@
     <div class="header-section">
       <h2>轮播图管理</h2>
     <div class="action-bar">
-      <el-button type="primary" @click="showAddDialog" icon="Plus">添加轮播图</el-button>
-      <el-button @click="getBannerList" icon="Refresh">刷新列表</el-button>
+      <el-button type="primary" @click="showAddDialog" icon="Plus" plain>添加轮播图</el-button>
+      <el-button @click="getBannerList" icon="Refresh" plain>刷新列表</el-button>
     </div>
     </div>
 
@@ -28,9 +28,9 @@
         <el-table-column prop="createTime" label="创建时间" width="180" />
         <el-table-column label="操作" width="300" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="editBanner(scope.row)" icon="Edit">编辑</el-button>
-            <el-button size="small" :type="scope.row.isActive ? 'warning' : 'success'" @click="toggleBannerStatus(scope.row)" icon="Switch">{{ scope.row.isActive ? '禁用' : '启用' }}</el-button>
-            <el-button size="small" type="danger" @click="deleteBanner(scope.row)" icon="Delete">删除</el-button>
+            <el-button size="small" @click="editBanner(scope.row)" icon="Edit" plain>编辑</el-button>
+            <el-button size="small" :type="scope.row.isActive ? 'warning' : 'success'" @click="toggleBannerStatus(scope.row)" icon="Switch" plain>{{ scope.row.isActive ? '禁用' : '启用' }}</el-button>
+            <el-button size="small" type="danger" @click="deleteBanner(scope.row)" icon="Delete" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -81,8 +81,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitBanner" :loading="submitLoading">确定</el-button>
+        <el-button @click="dialogVisible = false" plain>取消</el-button>
+        <el-button type="primary" @click="submitBanner" :loading="submitLoading" plain>确定</el-button>
       </template>
     </el-dialog>
   </div>

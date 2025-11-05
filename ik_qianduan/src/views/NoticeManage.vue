@@ -1,8 +1,8 @@
 <template>
   <div class="notice-manage-container">
     <div class="action-bar">
-      <el-button type="primary" @click="showAddDialog" icon="Plus">添加公告</el-button>
-      <el-button @click="getNoticeList" icon="Refresh">刷新列表</el-button>
+      <el-button type="primary" @click="showAddDialog" icon="Plus" plain>添加公告</el-button>
+      <el-button @click="getNoticeList" icon="Refresh" plain>刷新列表</el-button>
     </div>
 
     <div class="notice-list">
@@ -32,10 +32,10 @@
         <el-table-column prop="createTime" label="创建时间" width="180" />
         <el-table-column label="操作" width="350" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="viewNoticeDetail(scope.row)" icon="View">查看</el-button>
-            <el-button size="small" @click="editNotice(scope.row)" icon="Edit">编辑</el-button>
-            <el-button size="small" :type="scope.row.isActive ? 'warning' : 'success'" @click="toggleStatus(scope.row)" icon="Switch">{{ scope.row.isActive ? '禁用' : '启用' }}</el-button>
-            <el-button size="small" type="danger" @click="deleteNotice(scope.row)" icon="Delete">删除</el-button>
+            <el-button size="small" @click="viewNoticeDetail(scope.row)" icon="View" plain>查看</el-button>
+            <el-button size="small" @click="editNotice(scope.row)" icon="Edit" plain>编辑</el-button>
+            <el-button size="small" :type="scope.row.isActive ? 'warning' : 'success'" @click="toggleStatus(scope.row)" icon="Switch" plain>{{ scope.row.isActive ? '禁用' : '启用' }}</el-button>
+            <el-button size="small" type="danger" @click="deleteNotice(scope.row)" icon="Delete" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -68,8 +68,8 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="submitNotice" :loading="submitLoading">确定</el-button>
+        <el-button @click="dialogVisible = false" plain>取消</el-button>
+        <el-button type="primary" @click="submitNotice" :loading="submitLoading" plain>确定</el-button>
       </template>
     </el-dialog>
 

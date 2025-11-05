@@ -19,8 +19,8 @@
         style="width: 300px"
         @change="handleSearch"
       />
-      <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-      <el-button @click="resetSearch" icon="Refresh">重置</el-button>
+      <el-button type="primary" @click="handleSearch" icon="Search" plain>搜索</el-button>
+      <el-button @click="resetSearch" icon="Refresh" plain>重置</el-button>
     </div>
 
     <div class="table-container">
@@ -49,9 +49,9 @@
         </el-table-column>
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="viewDetail(scope.row)" icon="View">查看详情</el-button>
-            <el-button v-if="scope.row.status === '已完成'" size="small" type="primary" @click="gradeExam(scope.row)" :loading="scope.row.grading" icon="Edit">批阅</el-button>
-            <el-button size="small" type="danger" @click="deleteRecord(scope.row)" icon="Delete">删除</el-button>
+            <el-button size="small" @click="viewDetail(scope.row)" icon="View" plain>查看详情</el-button>
+            <el-button v-if="scope.row.status === '已完成'" size="small" type="primary" @click="gradeExam(scope.row)" :loading="scope.row.grading" icon="Edit" plain>批阅</el-button>
+            <el-button size="small" type="danger" @click="deleteRecord(scope.row)" icon="Delete" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>
