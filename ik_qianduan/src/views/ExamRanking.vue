@@ -4,224 +4,230 @@
       <!-- 页面标题 -->
       <div class="page-header">
         <h1 class="main-title">
-          <span class="title-icon">🏆</span>
+          <span class="emoji">🏆</span>
           考试排行榜
-          <span class="title-icon">🏆</span>
+          <span class="emoji">🏆</span>
         </h1>
-        <p class="subtitle">挑战极限，追求卓越！看看谁是真正的学霸之王？</p>
-        
-        <!-- 添加操作按钮 -->
-        <div class="action-buttons">
-          <el-button 
-            type="primary" 
-            @click="goToHome"
-            size="large"
-            icon="HomeFilled"
-          >
-            返回首页
-          </el-button>
-          <el-button 
-            type="success" 
-            @click="goToExamList"
-            size="large"
-            icon="Refresh"
-          >
-            再考一次
-          </el-button>
+        <p class="subtitle">查看考试排名情况，挑战更高的分数</p>
+        <div class="cute-decoration">
+          <span class="cute-element"></span>
+          <span class="cute-element">📚</span>
+          <span class="cute-element">✏️</span>
+          <span class="cute-element">💯</span>
+          <span class="cute-element">✨</span>
         </div>
       </div>
 
       <!-- 筛选面板 -->
-      <el-card class="filter-card">
-        <div class="filter-header">
-          <h3>筛选条件</h3>
-        </div>
+      <el-card class="filter-card" shadow="hover">
+        <template #header>
+          <div class="filter-header">
+            <h3><span class="filter-icon">🔍</span> 筛选条件</h3>
+          </div>
+        </template>
         <div class="filter-controls">
-          <el-select 
-            v-model="selectedPaperId" 
-            placeholder="选择试卷" 
-            clearable 
-            class="filter-select"
-            @change="loadRanking"
-          >
-            <el-option 
-              v-for="paper in paperList" 
-              :key="paper.id" 
-              :label="paper.name" 
-              :value="paper.id" 
-            />
-          </el-select>
+          <div class="filter-item">
+            <label class="filter-label">试卷选择</label>
+            <el-select 
+              v-model="selectedPaperId" 
+              placeholder="选择试卷" 
+              clearable 
+              class="filter-select"
+              @change="loadRanking"
+            >
+              <el-option 
+                v-for="paper in paperList" 
+                :key="paper.id" 
+                :label="paper.name" 
+                :value="paper.id" 
+              />
+            </el-select>
+          </div>
           
-          <el-select 
-            v-model="rankingLimit" 
-            placeholder="显示数量" 
-            class="filter-select"
-            @change="loadRanking"
-          >
-            <el-option label="前10名" :value="10" />
-            <el-option label="前20名" :value="20" />
-            <el-option label="前50名" :value="50" />
-            <el-option label="前100名" :value="100" />
-          </el-select>
+          <div class="filter-item">
+            <label class="filter-label">显示数量</label>
+            <el-select 
+              v-model="rankingLimit" 
+              placeholder="显示数量" 
+              class="filter-select"
+              @change="loadRanking"
+            >
+              <el-option label="前10名" :value="10" />
+              <el-option label="前20名" :value="20" />
+              <el-option label="前50名" :value="50" />
+              <el-option label="前100名" :value="100" />
+            </el-select>
+          </div>
           
-          <el-button 
-            type="primary" 
-            @click="loadRanking" 
-            :loading="loading"
-            class="refresh-btn"
-          >
-            <el-icon><Refresh /></el-icon>
-            刷新
-          </el-button>
+          <div class="filter-item">
+            <label class="filter-label">操作</label>
+            <el-button 
+              type="primary" 
+              @click="loadRanking" 
+              :loading="loading"
+              class="refresh-btn"
+            >
+              <el-icon><Refresh /></el-icon>
+              刷新数据
+            </el-button>
+          </div>
         </div>
       </el-card>
 
-      <!-- 主要内容区域 -->
-      <div class="content-area">
-        <!-- 排行榜列表 -->
-        <div class="ranking-section">
-          <!-- 冠军展示区 -->
-          <div v-if="rankingList.length > 0 && rankingList[0]" class="champion-card">
-            <div class="crown-icon">👑</div>
-            <div class="champion-content">
-              <div class="champion-avatar">
-                <el-avatar :size="80" class="avatar">{{ rankingList[0].studentName.charAt(0) }}</el-avatar>
+      <!-- 冠军展示区和统计信息 -->
+      <div class="champion-stats-container">
+        <!-- 冠军展示区 -->
+        <div v-if="rankingList.length > 0 && rankingList[0]" class="champion-card">
+          <div class="champion-badge">👑 榜首</div>
+          <div class="champion-content">
+            <div class="champion-avatar">
+              <el-avatar :size="48" class="avatar">{{ rankingList[0].studentName.charAt(0) }}</el-avatar>
+              <div class="cute-crown">👑</div>
+            </div>
+            <div class="champion-details">
+              <div class="champion-name">{{ rankingList[0].studentName }}</div>
+              <div class="champion-score">{{ rankingList[0].score }}分</div>
+              <div class="champion-paper">{{ rankingList[0].paper?.name }}</div>
+            </div>
+          </div>
+          <div class="cute-motivation">
+            <span class="sparkle">✨</span>
+            太棒了！继续保持哦！
+            <span class="sparkle">✨</span>
+          </div>
+        </div>
+
+        <!-- 统计信息 -->
+        <el-card class="stats-card" shadow="hover">
+          <template #header>
+            <div class="stats-header">
+              <el-icon class="section-icon"><DataAnalysis /></el-icon>
+              <span>{{ statsTitle }}</span>
+            </div>
+          </template>
+          
+          <div class="stats-grid">
+            <div class="stat-item">
+              <div class="stat-icon primary">👥</div>
+              <div class="stat-content">
+                <div class="stat-value">{{ totalParticipants }}</div>
+                <div class="stat-label">参与人数</div>
               </div>
-              <div class="champion-details">
-                <div class="champion-name">{{ rankingList[0].studentName }}</div>
-                <div class="champion-score">{{ rankingList[0].score }}分</div>
-                <div class="champion-paper">试卷：{{ rankingList[0].paper?.name }}</div>
-                <div class="champion-badge">当前考试之王!</div>
+            </div>
+            
+            <div class="stat-item">
+              <div class="stat-icon success">📊</div>
+              <div class="stat-content">
+                <div class="stat-value">{{ averageScore }}</div>
+                <div class="stat-label">平均分</div>
+              </div>
+            </div>
+            
+            <div class="stat-item">
+              <div class="stat-icon warning">🎯</div>
+              <div class="stat-content">
+                <div class="stat-value">{{ maxScore }}</div>
+                <div class="stat-label">最高分</div>
+              </div>
+            </div>
+            
+            <div class="stat-item">
+              <div class="stat-icon danger">📉</div>
+              <div class="stat-content">
+                <div class="stat-value">{{ minScore }}</div>
+                <div class="stat-label">最低分</div>
               </div>
             </div>
           </div>
+        </el-card>
+      </div>
 
-          <!-- 排行榜表格 -->
-          <el-card class="ranking-card">
-            <div v-if="loading" class="loading-container">
-              <el-skeleton :rows="10" animated />
-            </div>
-            
-            <div v-else-if="rankingList.length > 0" class="ranking-table-container">
-              <el-table 
-                :data="rankingList" 
-                stripe 
-                style="width: 100%"
-                class="ranking-table"
-              >
-                <el-table-column prop="rank" label="排名" width="80" align="center">
-                  <template #default="scope">
-                    <div class="rank-cell" :class="getRankClass(scope.$index + 1)">
-                      <span v-if="scope.$index === 0" class="medal">🥇</span>
-                      <span v-else-if="scope.$index === 1" class="medal">🥈</span>
-                      <span v-else-if="scope.$index === 2" class="medal">🥉</span>
-                      <span v-else>{{ scope.$index + 1 }}</span>
-                    </div>
-                  </template>
-                </el-table-column>
-                
-                <el-table-column prop="studentName" label="考生姓名" min-width="120">
-                  <template #default="scope">
-                    <div class="student-cell">
-                      <el-avatar :size="32" class="student-avatar">{{ scope.row.studentName.charAt(0) }}</el-avatar>
-                      <span class="student-name">{{ scope.row.studentName }}</span>
-                    </div>
-                  </template>
-                </el-table-column>
-                
-                <el-table-column prop="paper.name" label="试卷名称" min-width="150" show-overflow-tooltip />
-                
-                <el-table-column prop="score" label="得分" align="center" width="100">
-                  <template #default="scope">
-                    <span class="score-text">{{ scope.row.score }}</span>
-                    <div class="score-detail">
-                      / {{ scope.row.paper?.totalScore }}
-                    </div>
-                  </template>
-                </el-table-column>
-                
-                <el-table-column label="正确率" align="center" width="100">
-                  <template #default="scope">
-                    <el-tag :type="getPercentageTagType(calculatePercentage(scope.row.score, scope.row.paper?.totalScore))">
-                      {{ calculatePercentage(scope.row.score, scope.row.paper?.totalScore) }}%
-                    </el-tag>
-                  </template>
-                </el-table-column>
-                
-                <el-table-column prop="endTime" label="考试时间" align="center" width="180">
-                  <template #default="scope">
-                    {{ formatDateTime(scope.row.endTime) }}
-                  </template>
-                </el-table-column>
-              </el-table>
-            </div>
-            
-            <div v-else class="empty-state">
-              <div class="empty-icon">📭</div>
-              <div class="empty-text">暂无排行榜数据</div>
-              <div class="empty-hint">快去参加考试，成为第一个上榜的人吧！</div>
-            </div>
-          </el-card>
+      <!-- 排行榜表格 -->
+      <el-card class="ranking-card" shadow="hover">
+        <template #header>
+          <div class="ranking-header">
+            <el-icon class="section-icon"><Medal /></el-icon>
+            <span>排行榜详情</span>
+          </div>
+        </template>
+        
+        <div v-if="loading" class="loading-container">
+          <el-skeleton :rows="10" animated />
         </div>
+        
+        <div v-else-if="rankingList.length > 0" class="ranking-table-container">
+          <el-table 
+            :data="rankingList" 
+            stripe 
+            style="width: 100%"
+            class="ranking-table"
+            :show-header="true"
+          >
+            <el-table-column prop="rank" label="排名" width="80" align="center">
+              <template #default="scope">
+                <div class="rank-cell" :class="getRankClass(scope.$index + 1)">
+                  <span v-if="scope.$index === 0" class="medal">🥇</span>
+                  <span v-else-if="scope.$index === 1" class="medal">🥈</span>
+                  <span v-else-if="scope.$index === 2" class="medal">🥉</span>
+                  <span v-else>{{ scope.$index + 1 }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            
+            <el-table-column prop="studentName" label="考生姓名" min-width="120">
+              <template #default="scope">
+                <div class="student-cell">
+                  <el-avatar :size="32" class="student-avatar">{{ scope.row.studentName.charAt(0) }}</el-avatar>
+                  <span class="student-name">{{ scope.row.studentName }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            
+            <el-table-column prop="paper.name" label="试卷名称" min-width="150" show-overflow-tooltip />
+            
+            <el-table-column prop="score" label="得分" align="center" width="100">
+              <template #default="scope">
+                <span class="score-text">{{ scope.row.score }}</span>
+                <div class="score-detail">
+                  / {{ scope.row.paper?.totalScore }}
+                </div>
+              </template>
+            </el-table-column>
+            
+            <el-table-column label="正确率" align="center" width="100">
+              <template #default="scope">
+                <el-tag :type="getPercentageTagType(calculatePercentage(scope.row.score, scope.row.paper?.totalScore))" class="percentage-tag">
+                  {{ calculatePercentage(scope.row.score, scope.row.paper?.totalScore) }}%
+                </el-tag>
+              </template>
+            </el-table-column>
+            
+            <el-table-column prop="endTime" label="考试时间" align="center" width="180">
+              <template #default="scope">
+                {{ formatDateTime(scope.row.endTime) }}
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+        
+        <div v-else class="empty-state">
+          <div class="empty-icon">📭</div>
+          <div class="empty-text">暂无排行榜数据</div>
+          <div class="empty-hint">快去参加考试，成为第一个上榜的人吧！</div>
+          <div class="cute-motivation-text">💪 加油，你一定可以的！</div>
+        </div>
+      </el-card>
 
-        <!-- 统计侧边栏 -->
-        <div class="stats-section">
-          <el-card class="stats-card">
-            <template #header>
-              <div class="stats-header">
-                <span>{{ statsTitle }}</span>
-              </div>
-            </template>
-            
-            <div class="stats-grid">
-              <div class="stat-item">
-                <div class="stat-icon primary">👥</div>
-                <div class="stat-content">
-                  <div class="stat-value">{{ totalParticipants }}</div>
-                  <div class="stat-label">参与人数</div>
-                </div>
-              </div>
-              
-              <div class="stat-item">
-                <div class="stat-icon success">📊</div>
-                <div class="stat-content">
-                  <div class="stat-value">{{ averageScore }}</div>
-                  <div class="stat-label">平均分</div>
-                </div>
-              </div>
-              
-              <div class="stat-item">
-                <div class="stat-icon warning">🎯</div>
-                <div class="stat-content">
-                  <div class="stat-value">{{ maxScore }}</div>
-                  <div class="stat-label">最高分</div>
-                </div>
-              </div>
-              
-              <div class="stat-item">
-                <div class="stat-icon danger">📉</div>
-                <div class="stat-content">
-                  <div class="stat-value">{{ minScore }}</div>
-                  <div class="stat-label">最低分</div>
-                </div>
-              </div>
-            </div>
-          </el-card>
-          
-          <!-- 激励语录 -->
-          <el-card class="motivation-card">
-            <div class="motivation-content">
-              <div class="quote-icon">💬</div>
-              <p class="motivation-text">每一次挑战都是成长的机会！加油冲刺更高的排名吧！</p>
-              <div class="emojis">
-                <span class="emoji">🌟</span>
-                <span class="emoji">🚀</span>
-                <span class="emoji">💎</span>
-                <span class="emoji">🔥</span>
-              </div>
-            </div>
-          </el-card>
-        </div>
+      <!-- 操作按钮 -->
+      <div class="action-buttons">
+        <el-button @click="goToHome">
+          <el-icon><HomeFilled /></el-icon>
+          返回首页
+        </el-button>
+        <el-button type="primary" @click="goToExamList">
+          <el-icon><Refresh /></el-icon>
+          再考一次
+        </el-button>
       </div>
     </div>
   </div>
@@ -231,7 +237,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Refresh, HomeFilled } from '@element-plus/icons-vue'
+import { Refresh, HomeFilled, Trophy, Filter, DataAnalysis, Medal } from '@element-plus/icons-vue'
 import request from '../utils/request'
 
 const router = useRouter()
@@ -370,13 +376,13 @@ onMounted(() => {
 
 <style scoped>
 .exam-ranking-wrapper {
-  background: linear-gradient(135deg, #667eea 20%, #84a2ec 60%);
+  background: #f8f9fa;
   min-height: 100vh;
   padding: 20px;
 }
 
 .exam-ranking-container {
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -384,107 +390,192 @@ onMounted(() => {
 .page-header {
   text-align: center;
   margin-bottom: 30px;
-  color: white;
+  color: #333;
+  padding: 20px 0;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
 }
 
 .main-title {
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 10px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
 }
 
-.title-icon {
-  font-size: 1.8rem;
+.emoji {
+  font-size: 2rem;
+  animation: bounce 2s infinite;
+}
+
+.emoji:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.emoji:nth-child(3) {
+  animation-delay: 0.5s;
 }
 
 .subtitle {
   font-size: 1.1rem;
-  opacity: 0.9;
-  margin: 0 0 20px;
+  color: #666;
+  margin: 0 0 15px;
 }
 
-/* 操作按钮 */
-.action-buttons {
+.cute-decoration {
   display: flex;
   justify-content: center;
   gap: 20px;
-  margin-top: 20px;
+  margin-top: 10px;
 }
 
-.action-buttons .el-button {
-  font-size: 1.1rem;
-  padding: 15px 25px;
-  border-radius: 8px;
-  font-weight: 500;
+.cute-element {
+  font-size: 1.2rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+.cute-element:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.cute-element:nth-child(2) {
+  animation-delay: 0.5s;
+}
+
+.cute-element:nth-child(3) {
+  animation-delay: 1s;
+}
+
+.cute-element:nth-child(4) {
+  animation-delay: 1.5s;
+}
+
+.cute-element:nth-child(5) {
+  animation-delay: 2s;
 }
 
 /* 筛选面板 */
 .filter-card {
-  margin-bottom: 30px;
+  margin-bottom: 20px;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: none;
+  background: white;
+}
+
+.filter-card :deep(.el-card__header) {
+  background: linear-gradient(to right, #f8f9fa, #ffffff);
+  border-bottom: 1px solid #e9ecef;
+  padding: 20px;
+  border-radius: 12px 12px 0 0 !important;
 }
 
 .filter-header h3 {
   margin: 0;
   color: #333;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.filter-icon {
+  font-size: 1.4rem;
 }
 
 .filter-controls {
   display: flex;
-  gap: 20px;
-  margin-top: 20px;
+  gap: 30px;
+  padding: 25px;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: end;
+  background: white;
+  border-radius: 0 0 12px 12px;
+}
+
+.filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 200px;
+}
+
+.filter-label {
+  font-weight: 500;
+  color: #555;
+  font-size: 0.95rem;
 }
 
 .filter-select {
-  width: 200px;
+  width: 100%;
+}
+
+.filter-item:last-child {
+  justify-content: flex-end;
 }
 
 .refresh-btn {
-  height: 40px;
+  height: 42px;
+  padding: 0 24px;
+  font-weight: 500;
+  background: linear-gradient(135deg, #409eff, #3ca0ff);
+  border: none;
 }
 
-/* 内容区域 */
-.content-area {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 20px;
+.refresh-btn:hover {
+  background: linear-gradient(135deg, #33a1ff, #2b86e0);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+  transition: all 0.3s ease;
 }
 
-/* 排行榜部分 */
-.ranking-section {
+/* 冠军展示区和统计信息容器 */
+.champion-stats-container {
   display: flex;
-  flex-direction: column;
   gap: 20px;
+  margin-bottom: 20px;
 }
 
 /* 冠军卡片 */
 .champion-card {
-  background: linear-gradient(135deg, #ffd700, #ffed4e);
-  border-radius: 16px;
-  padding: 30px;
-  text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #fff9e6, #fff5cc);
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  border: 1px solid #ffe6b3;
+  flex: 1;
+  min-width: 250px;
   position: relative;
   overflow: hidden;
 }
 
-.crown-icon {
+.champion-badge {
   position: absolute;
   top: 10px;
-  right: 20px;
-  font-size: 2rem;
-  animation: pulse 2s infinite;
+  right: -30px;
+  background: #ffd700;
+  color: #8b6914;
+  padding: 4px 30px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  transform: rotate(30deg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
 .champion-content {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
+  margin-top: 20px;
+  margin-bottom: 15px;
 }
 
 .champion-avatar {
@@ -493,157 +584,92 @@ onMounted(() => {
 
 .avatar {
   background: linear-gradient(135deg, #ffb347, #ffcc33);
-  font-size: 2rem;
+  font-size: 1.2rem;
   font-weight: bold;
   color: #8b6914;
+  width: 48px;
+  height: 48px;
+  line-height: 48px;
+  border: 2px solid #ffd700;
+}
+
+.cute-crown {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.5rem;
+  animation: bounce 2s infinite;
 }
 
 .champion-details {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 5px;
 }
 
 .champion-name {
-  font-size: 1.8rem;
-  font-weight: 800;
+  font-size: 1.3rem;
+  font-weight: 700;
   color: #8b6914;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
 }
 
 .champion-score {
-  font-size: 2.5rem;
-  font-weight: 900;
+  font-size: 1.5rem;
+  font-weight: 800;
   color: #b8860b;
 }
 
 .champion-paper {
-  font-size: 1rem;
-  color: #8b6914;
-  font-weight: 500;
-}
-
-.champion-badge {
-  background: rgba(255, 255, 255, 0.8);
-  padding: 8px 20px;
-  border-radius: 20px;
-  font-weight: 600;
+  font-size: 0.9rem;
   color: #b8860b;
-  display: inline-block;
-  margin-top: 5px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-/* 排行榜卡片 */
-.ranking-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.ranking-table-container {
-  padding: 10px 0;
-}
-
-.ranking-table :deep(.el-table__row:hover) {
-  background-color: #f5f7fa;
-}
-
-.rank-cell {
-  font-weight: bold;
-  font-size: 1.1rem;
-}
-
-.rank-first {
-  color: #ff6b6b;
-  font-size: 1.4rem;
-}
-
-.rank-second {
-  color: #667eea;
-  font-size: 1.3rem;
-}
-
-.rank-third {
-  color: #48bb78;
-  font-size: 1.2rem;
-}
-
-.medal {
-  font-size: 1.5rem;
-}
-
-.student-cell {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.student-avatar {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: white;
-  font-weight: bold;
-}
-
-.student-name {
   font-weight: 500;
 }
 
-.score-text {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #333;
-}
-
-.score-detail {
-  font-size: 0.85rem;
-  color: #666;
-}
-
-/* 空状态 */
-.empty-state {
+.cute-motivation {
   text-align: center;
-  padding: 60px 20px;
+  font-size: 0.9rem;
+  color: #8b6914;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 8px;
+  border-radius: 6px;
+  font-weight: 500;
 }
 
-.empty-icon {
-  font-size: 4rem;
-  margin-bottom: 20px;
-  opacity: 0.5;
+.sparkle {
+  animation: sparkle 1.5s infinite;
 }
 
-.empty-text {
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #666;
-  margin-bottom: 10px;
+.sparkle:nth-child(1) {
+  animation-delay: 0s;
 }
 
-.empty-hint {
-  color: #999;
+.sparkle:nth-child(3) {
+  animation-delay: 0.75s;
 }
 
-/* 统计部分 */
-.stats-section {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
+/* 统计卡片 */
 .stats-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  flex: 2;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  min-width: 300px;
+  border: none;
 }
 
 .stats-header {
   font-size: 1.2rem;
   font-weight: 600;
   color: #333;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
 
@@ -651,8 +677,9 @@ onMounted(() => {
   display: flex;
   gap: 15px;
   padding: 15px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #f8f9fa;
+  border: 1px solid #e9ecef;
   transition: all 0.3s ease;
 }
 
@@ -663,13 +690,13 @@ onMounted(() => {
 }
 
 .stat-icon {
-  font-size: 2rem;
-  width: 60px;
-  height: 60px;
+  font-size: 1.5rem;
+  width: 50px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
@@ -711,100 +738,159 @@ onMounted(() => {
   margin-top: 5px;
 }
 
-/* 激励卡片 */
-.motivation-card {
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.motivation-content {
-  text-align: center;
-  padding: 20px 0;
-}
-
-.quote-icon {
-  font-size: 2rem;
-  margin-bottom: 15px;
-  color: #4facfe;
-}
-
-.motivation-text {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #333;
+/* 排行榜卡片 */
+.ranking-card {
   margin-bottom: 20px;
-  line-height: 1.6;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+  border: none;
 }
 
-.emojis {
+.ranking-header {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ranking-table-container {
+  padding: 10px 0;
+}
+
+.ranking-table :deep(.el-table__row:hover) {
+  background-color: #f5f7fa;
+}
+
+.rank-cell {
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.rank-first {
+  color: #ff6b6b;
+  font-weight: bold;
+}
+
+.rank-second {
+  color: #667eea;
+  font-weight: bold;
+}
+
+.rank-third {
+  color: #48bb78;
+  font-weight: bold;
+}
+
+.medal {
+  font-size: 1.2rem;
+}
+
+.student-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.student-avatar {
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  font-weight: bold;
+}
+
+.student-name {
+  font-weight: 500;
+}
+
+.score-text {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #333;
+}
+
+.score-detail {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.percentage-tag {
+  font-weight: bold;
+}
+
+/* 空状态 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 4rem;
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.empty-text {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.empty-hint {
+  color: #999;
+}
+
+.cute-motivation-text {
+  margin-top: 20px;
+  font-size: 1.1rem;
+  color: #409eff;
+  font-weight: 500;
+}
+
+/* 操作按钮 */
+.action-buttons {
   display: flex;
   justify-content: center;
   gap: 20px;
+  margin-top: 20px;
 }
 
-.emoji {
-  font-size: 1.8rem;
-  animation: float 3s ease-in-out infinite;
-}
-
-.emoji:nth-child(2) {
-  animation-delay: 0.5s;
-}
-
-.emoji:nth-child(3) {
-  animation-delay: 1s;
-}
-
-.emoji:nth-child(4) {
-  animation-delay: 1.5s;
+.action-buttons .el-button {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: 6px;
+  min-width: 120px;
 }
 
 /* 动画 */
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-  100% { transform: scale(1); }
-}
-
-@keyframes float {
+@keyframes bounce {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 }
 
-/* 响应式设计 */
-@media (max-width: 1200px) {
-  .content-area {
-    grid-template-columns: 1fr;
-  }
-  
-  .stats-section {
-    flex-direction: row;
-  }
-  
-  .motivation-card {
-    flex: 1;
-  }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
 }
 
+@keyframes sparkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* 响应式设计 */
 @media (max-width: 992px) {
-  .content-area {
-    gap: 15px;
+  .champion-stats-container {
+    flex-direction: column;
   }
   
   .stats-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
   
   .filter-controls {
     gap: 15px;
-  }
-  
-  .stats-section {
-    flex-direction: column;
-  }
-  
-  .motivation-card {
-    width: 100%;
   }
 }
 
@@ -820,14 +906,20 @@ onMounted(() => {
   .filter-controls {
     flex-direction: column;
     align-items: stretch;
+    padding: 20px;
+    gap: 20px;
+  }
+  
+  .filter-item {
+    min-width: auto;
+  }
+  
+  .filter-item:last-child {
+    align-items: center;
   }
   
   .filter-select {
     width: 100%;
-  }
-  
-  .stats-section {
-    flex-direction: column;
   }
   
   .stats-grid {
@@ -836,15 +928,19 @@ onMounted(() => {
   }
   
   .champion-card {
-    padding: 20px;
+    padding: 15px;
+  }
+  
+  .champion-content {
+    gap: 12px;
   }
   
   .champion-name {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
   }
   
   .champion-score {
-    font-size: 2rem;
+    font-size: 1.2rem;
   }
   
   :deep(.ranking-table .el-table__cell) {
@@ -855,6 +951,17 @@ onMounted(() => {
     flex-direction: column;
     gap: 5px;
     text-align: center;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+  
+  .action-buttons .el-button {
+    width: 100%;
+    max-width: 300px;
   }
 }
 
@@ -869,6 +976,7 @@ onMounted(() => {
   
   .page-header {
     margin-bottom: 20px;
+    padding: 15px;
   }
   
   .main-title {
@@ -879,53 +987,54 @@ onMounted(() => {
     font-size: 1rem;
   }
   
-  .action-buttons {
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-  }
-  
-  .action-buttons .el-button {
-    width: 80%;
-    font-size: 1rem;
-    padding: 12px 20px;
-  }
-  
   .filter-card {
     margin-bottom: 20px;
   }
   
+  .filter-card :deep(.el-card__header) {
+    padding: 12px 15px;
+  }
+  
+  .filter-header h3 {
+    font-size: 1.1rem;
+  }
+  
   .filter-controls {
+    padding: 12px;
     margin-top: 15px;
   }
   
-  .content-area {
-    gap: 10px;
-    display: flex;
-    flex-direction: column;
-  }
-  
   .champion-card {
-    padding: 15px;
-  }
-  
-  .crown-icon {
-    font-size: 1.5rem;
-    top: 5px;
-    right: 10px;
-  }
-  
-  .champion-name {
-    font-size: 1.3rem;
-  }
-  
-  .champion-score {
-    font-size: 1.5rem;
+    padding: 12px;
   }
   
   .champion-badge {
-    font-size: 0.9rem;
-    padding: 5px 15px;
+    right: -35px;
+    padding: 3px 25px;
+    font-size: 0.7rem;
+  }
+  
+  .champion-content {
+    gap: 10px;
+    margin-top: 15px;
+  }
+  
+  .avatar {
+    width: 40px;
+    height: 40px;
+    line-height: 40px;
+  }
+  
+  .champion-name {
+    font-size: 1rem;
+  }
+  
+  .champion-score {
+    font-size: 1.1rem;
+  }
+  
+  .champion-paper {
+    font-size: 0.8rem;
   }
   
   .stats-grid {
@@ -949,15 +1058,6 @@ onMounted(() => {
   
   .stat-label {
     font-size: 0.8rem;
-  }
-  
-  .motivation-content {
-    padding: 15px 0;
-  }
-  
-  .motivation-text {
-    font-size: 1rem;
-    padding: 0 10px;
   }
   
   :deep(.ranking-table .el-table__cell) {
@@ -987,26 +1087,29 @@ onMounted(() => {
   }
   
   .champion-content {
-    gap: 10px;
+    gap: 8px;
   }
   
   .avatar {
-    width: 60px;
-    height: 60px;
-    line-height: 60px;
-    font-size: 1.5rem;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
   }
   
   .champion-details {
-    gap: 5px;
+    gap: 3px;
   }
   
   .champion-name {
-    font-size: 1.2rem;
+    font-size: 0.95rem;
   }
   
   .champion-score {
-    font-size: 1.3rem;
+    font-size: 1rem;
+  }
+  
+  .champion-paper {
+    font-size: 0.75rem;
   }
   
   .stats-grid {
@@ -1040,14 +1143,31 @@ onMounted(() => {
     padding: 3px 0;
   }
   
-  .action-buttons .el-button {
-    width: 90%;
-    font-size: 0.9rem;
-    padding: 10px 15px;
-  }
-  
   :deep(.el-table) {
     font-size: 0.8rem;
   }
+  
+  .filter-card :deep(.el-card__header) {
+    padding: 15px;
+  }
+  
+  .filter-header h3 {
+    font-size: 1.2rem;
+  }
+  
+  .filter-controls {
+    padding: 15px;
+    gap: 15px;
+  }
+  
+  .filter-item {
+    gap: 6px;
+  }
+  
+  .action-buttons .el-button {
+    font-size: 0.9rem;
+    padding: 10px 15px;
+    max-width: 100%;
+  }
 }
-</style> 
+</style>
