@@ -42,9 +42,9 @@ spring:
     #配置redis
     data:
         redis:
-          host: 192.168.60.100
+          host: 192.168.120.101
           port: 6379
-
+          password: redis123
 
 
 #用于打印框架生成的sql语句，便于调试
@@ -59,3 +59,11 @@ aliyun:
         access-key-id: LTAI5tMPKGEyriwaG1B4q95u
         access-key-secret: qWO1kOgrrdrKBWstthIIrY8LhzHH0R
         bucket-name: studyroombyhsl
+
+kimi:
+  api:
+    base-url: https://api.moonshot.cn/v1/chat/completions
+    api-key: sk-nC4EVHd1Uq9dWmgLpdQCjoAjnyy3dqH2qP0ubix6y6WqzBSr
+    model: moonshot-v1-32k
+    temperature: 0.3
+    max-tokens: 4096

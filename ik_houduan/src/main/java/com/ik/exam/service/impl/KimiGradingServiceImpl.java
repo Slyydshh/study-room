@@ -5,10 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 /**
- * projectName: com.atguigu.exam.service.impl
- *
- * @author: 赵伟风
- * description:
+ * projectName: com.ik.exam.service.impl
  */
 @Service
 @Slf4j

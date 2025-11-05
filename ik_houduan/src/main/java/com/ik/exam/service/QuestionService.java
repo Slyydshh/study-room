@@ -3,8 +3,12 @@ package com.ik.exam.service;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ik.exam.entity.Question;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.ik.exam.vo.AiGenerateRequestVo;
+import com.ik.exam.vo.QuestionImportVo;
 import com.ik.exam.vo.QuestionQueryVo;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -64,4 +68,26 @@ public interface QuestionService extends IService<Question> {
 
     //查询热门题目
     List<Question> getPopularQuestions(Integer size);
+
+    /**
+     * 根据文件生成预览数据集合
+     * @param file
+     * @return
+     */
+    List<QuestionImportVo> previceExcel(MultipartFile file) throws IOException;
+
+    /**
+     * 批量导入的题目信息
+     * @param questions
+     * @return
+     */
+    String importQuestions(List<QuestionImportVo> questions);
+
+    /**
+     * ai批量土木生成
+     * @param request  生成题目的参数
+     * @return  题目的预览数据
+     */
+    List<QuestionImportVo> aiGenerateQuestions(AiGenerateRequestVo request) throws InterruptedException;
+
 }

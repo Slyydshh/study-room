@@ -1,5 +1,7 @@
 package com.ik.exam.service.impl;
 
+import com.alibaba.fastjson.JSONArray;
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.ObjectUtils;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -12,15 +14,22 @@ import com.ik.exam.mapper.PaperQuestionMapper;
 import com.ik.exam.mapper.QuestionAnswerMapper;
 import com.ik.exam.mapper.QuestionChoiceMapper;
 import com.ik.exam.mapper.QuestionMapper;
+import com.ik.exam.service.KimiAiService;
 import com.ik.exam.service.QuestionService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.ik.exam.utils.ExcelUtil;
 import com.ik.exam.utils.RedisUtils;
+import com.ik.exam.vo.AiGenerateRequestVo;
+import com.ik.exam.vo.QuestionImportVo;
 import com.ik.exam.vo.QuestionQueryVo;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -46,6 +55,9 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
 
     @Autowired
     private PaperQuestionMapper paperQuestionMapper;
+
+    @Autowired
+    private KimiAiService kimiAiService;
 
 
 
@@ -108,6 +120,278 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
         });
     }
 
+    /**
+     * 根据文件生成预览数据集合
+     * @param file
+     * @return
+     */
+    @Override
+    public List<QuestionImportVo> previceExcel(MultipartFile file) throws IOException {
+        //1. 文件校验 (非空 | 格式问题 xls xlsx根式结尾)
+        if (file.isEmpty()){
+            throw new RuntimeException("生成预览数据的表格文件为空!");
+        }
+
+        String filename = file.getOriginalFilename();
+        if (!filename.endsWith("xls") && !filename.endsWith("xlsx")){
+            throw new RuntimeException("上传的文件格式错误,必须是xls或者xlsx格式!");
+        }
+        //2. ExcelUtils工具类解析file输入流 -> List<QuestionImporVo>
+        List<QuestionImportVo> questionImportVoList = ExcelUtil.parseExcel(file);
+        //3. 返回结果
+        return questionImportVoList;
+    }
+
+    /**
+     * 批量导入的题目信息
+     * @param questions
+     * @return
+     */
+    @Override
+    public String importQuestions(List<QuestionImportVo> questions) {
+        //1. 传入预览数据集合非空判断
+        if (ObjectUtils.isEmpty(questions)){
+            return "批量导入结束,本次没有题目导入!传递的数据为空!";
+        }
+        //2. 定义服务降级的代码结构
+        int successNumber = 0;  //导入成功的数量
+        for (QuestionImportVo questionImportVo : questions){
+            try {
+                //3.循环中, 进行vo -> question 以及进行题目保存业务的调用
+                Question question = new Question();
+                //目标和源的属性名相同
+                //可以批量的给相同的属性赋值(questionImportVo的属性赋值给question)
+                //参数1: 源对象  参数2: 目标对象  要求: 属性名相同的赋值
+                //(1). questionImportVo -> question -> 属性 ->> question对象
+                BeanUtils.copyProperties(questionImportVo, question);
+
+                //(2). questionImportVo -> List<ChoiceImportDto> choices -> question 对象 ->> List<QuestionChoice> choices;  (选择题)
+                if ("CHOICE".equals(question.getType())){
+                    List<QuestionChoice> questionChoices = new ArrayList<>(questionImportVo.getChoices().size());
+                    for (QuestionImportVo.ChoiceImportDto importVoChoice : questionImportVo.getChoices()){
+                        QuestionChoice questionChoice = new QuestionChoice();
+                        questionChoice.setContent(importVoChoice.getContent());
+                        questionChoice.setIsCorrect(importVoChoice.getIsCorrect());
+                        questionChoice.setSort(importVoChoice.getSort());
+                        questionChoices.add(questionChoice);
+                    }
+                    //选项赋值给question对象
+                    question.setChoices(questionChoices);
+                }
+
+                //(3). questionImportVo -> answer 和 keyword -> Answer对象 -> question 对象 ->> answer
+                QuestionAnswer questionAnswer = new QuestionAnswer();
+                //如果是判断题! questionImportVo.getAnswer() true false小写!  数据库中QuestionAnswer 答案必须是大写 前端 没有忽略大小写!
+                if ("JUDGE".equals(question.getType())){
+                    questionAnswer.setAnswer(questionImportVo.getAnswer().toUpperCase());
+                }else {
+                    questionAnswer.setAnswer(questionImportVo.getAnswer());
+                }
+                questionAnswer.setKeywords(questionImportVo.getKeywords());
+                question.setAnswer(questionAnswer);
+
+                //4. 调用保存业务
+                saveQuestion(question);
+
+                successNumber++;    //正确的数量++
+            } catch (Exception e){
+                log.error("保存{}题目的时候失败了!",questionImportVo.getTitle());
+            }
+        }
+
+        //4. 拼接我们反馈的结构: 题目批量导入接口调用结束, 共计导入 x条, 数据一共 x 条!!
+        String result = "题目批量导入接口调用结束, 共计导入 %s 条, 数据共%s条!!".formatted(successNumber, questions.size());
+        return result;
+    }
+
+    /**
+     * ai批量题目生成
+     * @param request  生成题目的参数
+     * @return  题目的预览数据
+     */
+    @Override
+    public List<QuestionImportVo> aiGenerateQuestions(AiGenerateRequestVo request) throws InterruptedException {
+        //1. 生成对应的提示词
+        String prompt = kimiAiService.buildPrompt(request);
+        log.debug("ai出题的条件为:{},生成的提示词为:{}",request,prompt);
+        //2. 调用ai模型获取结果
+        String response = kimiAiService.callKimiAI(prompt);
+        //3. 进行结果的解析即可
+
+        //3.1 增强JSON提取逻辑，处理各种可能的格式
+        String resultJson = extractJsonFromResponse(response);
+
+        if (resultJson == null || resultJson.trim().isEmpty()) {
+            throw new RuntimeException("无法从AI响应中提取有效的JSON数据！响应内容为：" + response);
+        }
+
+        try {
+            JSONObject jsonObject = JSONObject.parseObject(resultJson);
+            JSONArray questions = jsonObject.getJSONArray("questions");
+
+            // 添加验证：检查questions数组是否为空
+            if (questions == null || questions.isEmpty()) {
+                throw new RuntimeException("AI返回的题目数据为空！具体数据为：" + response);
+            }
+
+            List<QuestionImportVo> questionImportVoList = new ArrayList<>();
+            for (int i = 0; i < questions.size(); i++) {
+                try {
+                    // 循环解析内容 {} = >> QuestionImportVo
+                    JSONObject itemObject = questions.getJSONObject(i);
+
+                    // 添加验证：检查必需字段是否存在
+                    if (!itemObject.containsKey("title") || !itemObject.containsKey("type")
+                            || !itemObject.containsKey("difficulty") || !itemObject.containsKey("score")) {
+                        log.warn("第{}个题目缺少必需字段，跳过该题目", i + 1);
+                        continue; // 跳过这个题目，继续处理下一个
+                    }
+
+                    QuestionImportVo questionImportVo = new QuestionImportVo();
+                    questionImportVo.setTitle(itemObject.getString("title"));
+                    questionImportVo.setType(itemObject.getString("type"));
+
+                    // 处理multi字段，提供默认值
+                    if (itemObject.containsKey("multi")) {
+                        questionImportVo.setMulti(itemObject.getBoolean("multi"));
+                    } else {
+                        // 如果是选择题，默认multi为false；如果是多选题，应该显式设置为true
+                        questionImportVo.setMulti(false);
+                    }
+
+                    questionImportVo.setCategoryId(request.getCategoryId());
+                    questionImportVo.setDifficulty(itemObject.getString("difficulty"));
+                    questionImportVo.setScore(itemObject.getInteger("score"));
+
+                    // 处理analysis字段，提供默认值
+                    if (itemObject.containsKey("analysis")) {
+                        questionImportVo.setAnalysis(itemObject.getString("analysis"));
+                    } else {
+                        questionImportVo.setAnalysis("暂无解析");
+                    }
+
+                    // 增强answer字段处理逻辑
+                    String answer = "";
+                    if (itemObject.containsKey("answer")) {
+                        answer = itemObject.getString("answer");
+                    }
+
+                    // 如果answer为空，尝试从选项中生成答案
+                    if (answer == null || answer.trim().isEmpty()) {
+                        log.debug("第{}个题目的answer字段为空，尝试从选项中生成答案", i + 1);
+                        // 如果是选择题，尝试从选项中生成答案
+                        if ("CHOICE".equals(questionImportVo.getType()) && itemObject.containsKey("choices")) {
+                            JSONArray choices = itemObject.getJSONArray("choices");
+                            StringBuilder sb = new StringBuilder();
+                            for (int j = 0; j < choices.size(); j++) {
+                                JSONObject choice = choices.getJSONObject(j);
+                                if (choice.getBooleanValue("isCorrect")) {
+                                    if (sb.length() > 0) {
+                                        sb.append(",");
+                                    }
+                                    sb.append((char)('A' + j));
+                                }
+                            }
+                            answer = sb.toString();
+                            log.debug("为第{}个题目生成的答案为: {}", i + 1, answer);
+                        } else if ("JUDGE".equals(questionImportVo.getType())) {
+                            // 判断题提供默认答案
+                            answer = "true";
+                        } else {
+                            // 其他类型题目提供空答案
+                            answer = "";
+                        }
+                    }
+                    questionImportVo.setAnswer(answer);
+
+                    //选择题的选项
+                    if ("CHOICE".equals(questionImportVo.getType())){
+                        // 添加验证：检查选择题是否缺少choices字段
+                        if (!itemObject.containsKey("choices")) {
+                            log.warn("选择题缺少choices字段，跳过该题目: {}", questionImportVo.getTitle());
+                            continue;
+                        }
+
+                        //获取选项的JSONArray
+                        JSONArray choices = itemObject.getJSONArray("choices");
+                        List<QuestionImportVo.ChoiceImportDto> choiceImportDtoList = new ArrayList<>();
+                        for (int j = 0; j < choices.size(); j++) {
+                            JSONObject choiceObj = choices.getJSONObject(j);
+                            QuestionImportVo.ChoiceImportDto choiceImportDto = new QuestionImportVo.ChoiceImportDto();
+                            choiceImportDto.setContent(choiceObj.getString("content"));
+                            choiceImportDto.setIsCorrect(choiceObj.getBooleanValue("isCorrect"));
+
+                            // 处理sort字段，提供默认值
+                            if (choiceObj.containsKey("sort")) {
+                                choiceImportDto.setSort(choiceObj.getInteger("sort"));
+                            } else {
+                                choiceImportDto.setSort(j); // 默认使用索引作为排序
+                            }
+                            choiceImportDtoList.add(choiceImportDto);
+                        }
+                        questionImportVo.setChoices(choiceImportDtoList);
+                    }
+                    questionImportVoList.add(questionImportVo);
+                } catch (Exception e) {
+                    log.error("解析第{}个题目时发生错误，跳过该题目: {}", i + 1, e.getMessage());
+                    // 继续处理下一个题目
+                }
+            }
+
+            // 添加验证：检查是否成功解析了任何题目
+            if (questionImportVoList.isEmpty()) {
+                throw new RuntimeException("AI返回的题目数据格式错误，无法解析任何题目！具体数据为：" + response);
+            }
+
+            return questionImportVoList;
+
+        } catch (Exception e) {
+            throw new RuntimeException("解析AI返回的JSON数据失败！响应内容为：" + response, e);
+        }
+    }
+
+    /**
+     * 从AI响应中提取JSON数据，增强容错能力
+     */
+    private String extractJsonFromResponse(String response) {
+        if (response == null || response.trim().isEmpty()) {
+            return null;
+        }
+
+        // 尝试多种JSON标记格式
+        String[] jsonMarkers = {"```json", "```JSON", "```"};
+
+        for (String marker : jsonMarkers) {
+            int startIndex = response.indexOf(marker);
+            if (startIndex != -1) {
+                int contentStart = startIndex + marker.length();
+                int endIndex = response.indexOf("```", contentStart);
+
+                if (endIndex != -1) {
+                    String jsonContent = response.substring(contentStart, endIndex).trim();
+                    // 移除可能的多余空白和换行
+                    jsonContent = jsonContent.replaceAll("^\\s+", "").replaceAll("\\s+$", "");
+                    return jsonContent;
+                }
+            }
+        }
+
+        // 如果没有找到代码块标记，尝试直接解析整个响应
+        // 检查是否以{开头，以}结尾（基本JSON对象格式）
+        String trimmed = response.trim();
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+            return trimmed;
+        }
+
+        // 尝试提取第一个{和最后一个}之间的内容
+        int firstBrace = trimmed.indexOf('{');
+        int lastBrace = trimmed.lastIndexOf('}');
+        if (firstBrace != -1 && lastBrace != -1 && firstBrace < lastBrace) {
+            return trimmed.substring(firstBrace, lastBrace + 1);
+        }
+
+        return null;
+    }
 
     @Override
     public Question getQuestionById(Long id) {
