@@ -47,7 +47,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     public ExamRecord getExamRecordDetail(Integer examId) {
         //根据id查询考试记录对象
         ExamRecord examRecord = getById(examId);
-        if (examRecord != null){
+        if (examRecord == null){
             throw new RuntimeException("考试记录已经被删除，请重新考试");
         }
         //根据考试记录对象中的试卷对象id获取试卷对象
