@@ -1,10 +1,10 @@
 <template>
   <div class="video-category-manage-container">
     <div class="action-bar">
-      <el-button type="primary" @click="showAddDialog" icon="Plus">添加分类</el-button>
-      <el-button @click="getCategoryList" icon="Refresh">刷新列表</el-button>
-      <el-button @click="expandAll" icon="Expand">展开全部</el-button>
-      <el-button @click="collapseAll" icon="Fold">折叠全部</el-button>
+      <el-button type="primary" @click="showAddDialog" icon="Plus" plain>添加分类</el-button>
+      <el-button @click="getCategoryList" icon="Refresh" plain>刷新列表</el-button>
+      <el-button @click="expandAll" icon="Expand" plain>展开全部</el-button>
+      <el-button @click="collapseAll" icon="Fold" plain>折叠全部</el-button>
     </div>
 
     <div class="category-list">
@@ -30,10 +30,10 @@
         <el-table-column prop="createdAt" label="创建时间" width="180" />
         <el-table-column label="操作" width="380" fixed="right">
           <template #default="scope">
-            <el-button size="small" @click="addChildCategory(scope.row)" icon="Plus" v-if="!scope.row.parentId || scope.row.level < 3">添加子分类</el-button>
-            <el-button size="small" @click="editCategory(scope.row)" icon="Edit">编辑</el-button>
-            <el-button size="small" :type="scope.row.status === 1 ? 'warning' : 'success'" @click="toggleCategoryStatus(scope.row)" icon="Switch">{{ scope.row.status === 1 ? '禁用' : '启用' }}</el-button>
-            <el-button size="small" type="danger" @click="deleteCategory(scope.row)" icon="Delete" :disabled="scope.row.videoCount > 0 || (scope.row.children && scope.row.children.length > 0)">删除</el-button>
+            <el-button size="small" @click="addChildCategory(scope.row)" icon="Plus" v-if="!scope.row.parentId || scope.row.level < 3" plain>添加子分类</el-button>
+            <el-button size="small" @click="editCategory(scope.row)" icon="Edit" plain>编辑</el-button>
+            <el-button size="small" :type="scope.row.status === 1 ? 'warning' : 'success'" @click="toggleCategoryStatus(scope.row)" icon="Switch" plain>{{ scope.row.status === 1 ? '禁用' : '启用' }}</el-button>
+            <el-button size="small" type="danger" @click="deleteCategory(scope.row)" icon="Delete" :disabled="scope.row.videoCount > 0 || (scope.row.children && scope.row.children.length > 0)" plain>删除</el-button>
           </template>
         </el-table-column>
       </el-table>

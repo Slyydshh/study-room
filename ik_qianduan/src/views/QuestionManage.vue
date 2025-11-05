@@ -35,8 +35,8 @@
               </el-select>
             </el-col>
             <el-col :span="8">
-              <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-              <el-button @click="resetSearch" icon="Refresh">重置</el-button>
+              <el-button type="primary" @click="handleSearch" icon="Search" plain>搜索</el-button>
+              <el-button @click="resetSearch" icon="Refresh" plain>重置</el-button>
             </el-col>
           </el-row>
           
@@ -44,20 +44,20 @@
           <el-row :gutter="20" class="action-row">
             <el-col :span="24">
               <div class="action-buttons">
-                <el-button type="primary" @click="showAddDialog" icon="Plus">添加题目</el-button>
+                <el-button type="primary" @click="showAddDialog" icon="Plus" plain>添加题目</el-button>
                 
                 <!-- 批量删除按钮 -->
                 <el-button 
                   type="danger" 
                   @click="handleBatchDelete" 
                   icon="Delete"
-                  :disabled="selectedQuestions.length === 0"
+                  :disabled="selectedQuestions.length === 0" plain
                 >
                   批量删除 ({{ selectedQuestions.length }})
                 </el-button>
                 
                 <!-- 批量导入下拉按钮 -->
-                <el-dropdown split-button type="success" @click="showBatchImportDialog">
+                <el-dropdown split-button type="success" @click="showBatchImportDialog" plain>
                   <el-icon><Upload /></el-icon>
                   批量导入
                   <template #dropdown>
@@ -71,7 +71,7 @@
                 </el-dropdown>
                 
                 <!-- AI生成按钮 -->
-                <el-button type="warning" @click="showAiGenerateDialog" icon="MagicStick">
+                <el-button type="warning" @click="showAiGenerateDialog" icon="MagicStick" plain>
                   AI生成
                 </el-button>
               </div>
@@ -102,8 +102,8 @@
                 </el-table-column>
                 <el-table-column label="操作" width="180" fixed="right">
                   <template #default="{ row }">
-                    <el-button size="small" @click="showEditDialog(row)" icon="Edit">编辑</el-button>
-                    <el-button size="small" type="danger" @click="handleDelete(row)" icon="Delete">删除</el-button>
+                    <el-button size="small" @click="showEditDialog(row)" icon="Edit" plain>编辑</el-button>
+                    <el-button size="small" type="danger" @click="handleDelete(row)" icon="Delete" plain>删除</el-button>
                   </template>
                 </el-table-column>
               </el-table>
@@ -322,8 +322,8 @@
       </el-form>
       
       <template #footer>
-        <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" :loading="submitting">确定</el-button>
+        <el-button @click="dialogVisible = false" plain>取消</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="submitting" plain>确定</el-button>
       </template>
     </el-dialog>
 
@@ -363,7 +363,7 @@
             </el-alert>
 
             <div class="upload-actions">
-              <el-button type="primary" @click="downloadTemplate" icon="Download">
+              <el-button type="primary" @click="downloadTemplate" icon="Download" plain>
                 下载Excel模板
               </el-button>
             </div>
@@ -390,8 +390,8 @@
             </el-upload>
 
             <div class="step-actions" v-if="selectedFile">
-              <el-button @click="resetBatchImport">取消</el-button>
-              <el-button type="primary" @click="previewExcelData" :loading="previewLoading">
+              <el-button @click="resetBatchImport" plain>取消</el-button>
+              <el-button type="primary" @click="previewExcelData" :loading="previewLoading" plain>
                 下一步：预览数据
               </el-button>
             </div>
@@ -445,8 +445,8 @@
             </div>
 
             <div class="step-actions">
-              <el-button @click="batchImportStep = 0">上一步</el-button>
-              <el-button type="primary" @click="confirmImport" :loading="importLoading">
+              <el-button @click="batchImportStep = 0" plain>上一步</el-button>
+              <el-button type="primary" @click="confirmImport" :loading="importLoading" plain>
                 确认导入
               </el-button>
             </div>
@@ -460,8 +460,8 @@
               :sub-title="importResult.message"
             >
               <template #extra>
-                <el-button type="primary" @click="resetBatchImport">继续导入</el-button>
-                <el-button @click="batchImportDialogVisible = false">关闭</el-button>
+                <el-button type="primary" @click="resetBatchImport" plain>继续导入</el-button>
+                <el-button @click="batchImportDialogVisible = false" plain>关闭</el-button>
               </template>
             </el-result>
           </div>
@@ -552,8 +552,8 @@
             </el-form>
 
             <div class="step-actions">
-              <el-button @click="aiGenerateDialogVisible = false">取消</el-button>
-              <el-button type="primary" @click="startAiGenerate" :loading="aiGenerating">
+              <el-button @click="aiGenerateDialogVisible = false" plain>取消</el-button>
+              <el-button type="primary" @click="startAiGenerate" :loading="aiGenerating" plain>
                 开始生成
               </el-button>
             </div>
@@ -641,8 +641,8 @@
             </div>
 
             <div class="step-actions">
-              <el-button @click="resetAiGenerate">重新生成</el-button>
-              <el-button type="primary" @click="confirmAiImport" :loading="aiImportLoading">
+              <el-button @click="resetAiGenerate" plain>重新生成</el-button>
+              <el-button type="primary" @click="confirmAiImport" :loading="aiImportLoading" plain>
                 确认导入 ({{ aiGeneratedData.length }}道)
               </el-button>
             </div>
@@ -656,8 +656,8 @@
               :sub-title="aiImportResult.message"
             >
               <template #extra>
-                <el-button type="primary" @click="resetAiGenerate">继续生成</el-button>
-                <el-button @click="aiGenerateDialogVisible = false">关闭</el-button>
+                <el-button type="primary" @click="resetAiGenerate" plain>继续生成</el-button>
+                <el-button @click="aiGenerateDialogVisible = false" plain>关闭</el-button>
               </template>
             </el-result>
           </div>
@@ -721,8 +721,8 @@
       </el-form>
 
       <template #footer>
-        <el-button @click="editAiQuestionDialogVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveAiQuestionEdit">保存</el-button>
+        <el-button @click="editAiQuestionDialogVisible = false" plain>取消</el-button>
+        <el-button type="primary" @click="saveAiQuestionEdit" plain>保存</el-button>
       </template>
     </el-dialog>
   </div>
