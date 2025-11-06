@@ -3,14 +3,14 @@
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
-        <img src="../assets/logo.svg" alt="logo" class="logo-img" />
+        <img src="../assets/logo.png" alt="IK Logo" class="logo-img" />
         <span class="title">智能刷题</span>
       </div>
       <div class="nav-actions">
-        <el-button @click="goBack" icon="ArrowLeft">返回首页</el-button>
+        <el-button type="primary" @click="goBack" icon="ArrowLeft">返回首页</el-button>
         <el-button type="primary" @click="goToExam" icon="Document">考试入口</el-button>
-        <el-button @click="showStats" icon="DataAnalysis">练习统计</el-button>
-        <el-button type="danger" @click="resetAllPractice" icon="Delete">重置练习记录</el-button>
+        <el-button type="primary" @click="showStats" icon="DataAnalysis">练习统计</el-button>
+        <el-button type="primary" @click="resetAllPractice" icon="Delete">重置练习记录</el-button>
       </div>
     </div>
 
@@ -53,55 +53,70 @@
       <div class="content-area">
         <!-- 搜索和筛选栏 -->
         <div class="search-bar">
-          <el-input 
-            v-model="searchForm.keyword" 
-            placeholder="搜索题目内容" 
-            clearable
-            style="width: 280px" 
-            @input="handleSearch"
-          >
-            <template #prefix><el-icon><Search /></el-icon></template>
-          </el-input>
-          <el-select 
-            v-model="searchForm.type" 
-            placeholder="题型" 
-            clearable 
-            style="width: 120px" 
-            @change="handleSearch"
-          >
-            <el-option label="选择题" value="CHOICE" />
-            <el-option label="判断题" value="JUDGE" />
-            <el-option label="简答题" value="TEXT" />
-          </el-select>
-          <el-select 
-            v-model="searchForm.difficulty" 
-            placeholder="难度" 
-            clearable 
-            style="width: 120px" 
-            @change="handleSearch"
-          >
-            <el-option label="简单" value="EASY" />
-            <el-option label="中等" value="MEDIUM" />
-            <el-option label="困难" value="HARD" />
-          </el-select>
-          <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-          <el-button @click="resetSearch" icon="Refresh">重置</el-button>
-          <el-button 
-            v-if="!searchForm.collected" 
-            type="success" 
-            @click="showCollectedQuestions" 
-            icon="Star"
-          >
-            我的收藏
-          </el-button>
-          <el-button 
-            v-if="searchForm.collected" 
-            type="warning" 
-            @click="backToNormalMode" 
-            icon="ArrowLeft"
-          >
-            返回刷题
-          </el-button>
+          <div class="search-item">
+            <el-input 
+              v-model="searchForm.keyword" 
+              placeholder="搜索题目内容" 
+              clearable
+              style="width: 100%" 
+              @input="handleSearch"
+            >
+              <template #prefix><el-icon><Search /></el-icon></template>
+            </el-input>
+          </div>
+          <div class="search-item">
+            <el-select 
+              v-model="searchForm.type" 
+              placeholder="题型" 
+              clearable 
+              style="width: 100%" 
+              @change="handleSearch"
+            >
+              <el-option label="选择题" value="CHOICE" />
+              <el-option label="判断题" value="JUDGE" />
+              <el-option label="简答题" value="TEXT" />
+            </el-select>
+          </div>
+          <div class="search-item">
+            <el-select 
+              v-model="searchForm.difficulty" 
+              placeholder="难度" 
+              clearable 
+              style="width: 100%" 
+              @change="handleSearch"
+            >
+              <el-option label="简单" value="EASY" />
+              <el-option label="中等" value="MEDIUM" />
+              <el-option label="困难" value="HARD" />
+            </el-select>
+          </div>
+          <div class="search-item">
+            <el-button type="primary" @click="handleSearch" icon="Search" style="width: 100%">搜索</el-button>
+          </div>
+          <div class="search-item">
+            <el-button @click="resetSearch" icon="Refresh" style="width: 100%">重置</el-button>
+          </div>
+          <div class="search-item">
+            <el-button 
+              v-if="!searchForm.collected" 
+              type="success" 
+              @click="showCollectedQuestions" 
+              icon="Star"
+              class="orange-button"
+              style="width: 100%"
+            >
+              我的收藏
+            </el-button>
+            <el-button 
+              v-if="searchForm.collected" 
+              type="warning" 
+              @click="backToNormalMode" 
+              icon="ArrowLeft"
+              style="width: 100%"
+            >
+              返回刷题
+            </el-button>
+          </div>
         </div>
 
         <!-- 收藏模式提示 -->
@@ -152,6 +167,7 @@
                   :type="question.isCollected ? 'success' : 'info'"
                   @click="toggleCollect(question)"
                   :icon="question.isCollected ? 'Star' : 'StarFilled'"
+                  class="orange-button"
                 >
                   {{ question.isCollected ? '已收藏' : '收藏' }}
                 </el-button>
@@ -1039,7 +1055,14 @@ onMounted(async () => {
 <style scoped>
 .practice-page {
   min-height: 100vh;
-  background: #f5f6fa;
+  background: linear-gradient(
+    to bottom,
+    #e6f7ff 0%,
+    #e6f7ff 20%,
+    #e6f7ff 40%,
+    #f5f6fa 60%,
+    #f5f6fa 100%
+  );
 }
 
 /* 导航栏样式 */
@@ -1047,7 +1070,7 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #fff;
+  background: #e6f7ff; /* 浅蓝色背景 */
   padding: 0 40px;
   height: 64px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.04);
@@ -1077,6 +1100,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
 }
 
 /* 主体区域 */
@@ -1103,6 +1127,8 @@ onMounted(async () => {
   align-items: center;
   padding: 20px;
   border-bottom: 1px solid #eee;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .sidebar-header h3 {
@@ -1119,6 +1145,8 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .category-count {
@@ -1133,10 +1161,20 @@ onMounted(async () => {
 }
 
 .search-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 16px;
   margin-bottom: 20px;
-  flex-wrap: wrap;
+}
+
+.search-item {
+  min-width: 0;
+}
+
+.search-item .el-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .stats-info {
@@ -1178,7 +1216,7 @@ onMounted(async () => {
 }
 
 .question-card.correct {
-  border-left: 4px solid #67c23a;
+  border-left: 4px solid #409eff;
 }
 
 .question-card:last-child {
@@ -1192,12 +1230,15 @@ onMounted(async () => {
   padding: 16px 20px;
   background: #f8f9fa;
   border-bottom: 1px solid #eee;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .question-info {
   display: flex;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
 }
 
 .question-number {
@@ -1213,6 +1254,7 @@ onMounted(async () => {
 .question-actions {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .question-content {
@@ -1276,6 +1318,11 @@ onMounted(async () => {
 
 .choice-item.correct .choice-label {
   background: #52c41a;
+}
+
+/* 选中状态下的选项标签颜色 */
+.choice-item.selected .choice-label {
+  background: #409eff;
 }
 
 .choice-content {
@@ -1405,7 +1452,30 @@ onMounted(async () => {
   color: #333;
 }
 
+/* 橙黄色按钮样式 */
+.orange-button {
+  background-color: #ffa500 !important;
+  border-color: #ffa500 !important;
+  color: white !important;
+}
+
+.orange-button:hover {
+  background-color: #ffbd44 !important;
+  border-color: #ffbd44 !important;
+  color: white !important;
+}
+
 /* 响应式设计 */
+@media (max-width: 1400px) {
+  .main-content {
+    max-width: 1200px;
+  }
+  
+  .stats-overview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 @media (max-width: 1200px) {
   .main-content {
     flex-direction: column;
@@ -1420,29 +1490,28 @@ onMounted(async () => {
   .stats-overview {
     grid-template-columns: repeat(2, 1fr);
   }
+  
+  .question-info {
+    flex-wrap: wrap;
+  }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .navbar {
     padding: 0 20px;
   }
   
   .nav-actions {
-    gap: 8px;
-  }
-  
-  .nav-actions .el-button span {
-    display: none;
+    gap: 12px;
   }
   
   .search-bar {
-    flex-direction: column;
-    gap: 12px;
+    flex-wrap: wrap;
   }
   
   .search-bar .el-input,
   .search-bar .el-select {
-    width: 100% !important;
+    max-width: calc(50% - 10px);
   }
   
   .question-header {
@@ -1457,7 +1526,266 @@ onMounted(async () => {
   }
   
   .stats-overview {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
-</style> 
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    gap: 15px;
+    padding: 10px 15px;
+    height: auto;
+  }
+  
+  .logo {
+    justify-content: center;
+  }
+  
+  .nav-actions {
+    width: 100%;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .nav-actions .el-button span {
+    display: none;
+  }
+  
+  .nav-actions .el-button {
+    padding: 8px 10px;
+  }
+  
+  .main-content {
+    padding: 0 10px;
+    gap: 15px;
+    margin: 20px auto 0 auto;
+  }
+  
+  .search-bar {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .search-bar .el-input,
+  .search-bar .el-select {
+    width: 100% !important;
+    max-width: 100%;
+  }
+  
+  .question-header {
+    padding: 12px 15px;
+  }
+  
+  .question-content {
+    padding: 15px;
+  }
+  
+  .question-title {
+    font-size: 15px;
+  }
+  
+  .choice-item {
+    padding: 10px 12px;
+  }
+  
+  .choice-label {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    margin-right: 10px;
+  }
+  
+  .stats-overview {
+    grid-template-columns: 1fr;
+  }
+  
+  .stat-item {
+    padding: 15px;
+  }
+  
+  .stat-number {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 576px) {
+  .practice-page {
+    min-height: auto;
+  }
+  
+  .navbar {
+    padding: 10px;
+  }
+  
+  .title {
+    font-size: 1.2rem;
+  }
+  
+  .logo-img {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+  }
+  
+  .sidebar-header {
+    padding: 15px;
+  }
+  
+  .category-tree {
+    padding: 15px;
+  }
+  
+  .question-header {
+    padding: 10px 12px;
+  }
+  
+  .question-info {
+    gap: 8px;
+  }
+  
+  .question-number {
+    font-size: 14px;
+  }
+  
+  .question-content {
+    padding: 12px;
+  }
+  
+  .question-title {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  
+  .choice-item {
+    padding: 8px 10px;
+    margin-bottom: 6px;
+  }
+  
+  .choice-content {
+    font-size: 14px;
+  }
+  
+  .choice-label {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+    margin-right: 8px;
+  }
+  
+  .question-actions .el-button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  
+  .question-actions .el-button span {
+    display: none;
+  }
+  
+  .el-tag {
+    font-size: 10px;
+    padding: 0 5px;
+    line-height: 16px;
+  }
+  
+  .answer-section {
+    padding: 12px;
+  }
+  
+  .analysis-content {
+    font-size: 13px;
+  }
+  
+  .text-answer .el-textarea__inner {
+    font-size: 14px;
+  }
+  
+  .pagination {
+    margin-top: 20px;
+  }
+  
+  .el-pagination {
+    font-size: 12px;
+  }
+  
+  .el-pagination .el-pagination__total,
+  .el-pagination .el-pagination__jump {
+    display: none;
+  }
+  
+  .el-pagination .btn-prev,
+  .el-pagination .btn-next {
+    padding: 0 8px;
+  }
+  
+  .el-pagination .el-pager li {
+    min-width: 25px;
+    height: 25px;
+    line-height: 25px;
+    font-size: 12px;
+  }
+  
+  .stats-content {
+    padding: 10px 0;
+  }
+  
+  .stats-overview {
+    gap: 15px;
+  }
+  
+  .stat-item {
+    padding: 12px;
+  }
+  
+  .stat-number {
+    font-size: 1.2rem;
+    margin-bottom: 5px;
+  }
+  
+  .stat-label {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 400px) {
+  .nav-actions .el-button {
+    padding: 6px;
+    min-width: auto;
+  }
+  
+  .el-button [class*="el-icon"] + span {
+    display: none;
+  }
+  
+  .question-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+  }
+  
+  .question-number {
+    font-size: 13px;
+  }
+  
+  .choice-item {
+    padding: 6px 8px;
+  }
+  
+  .choice-content {
+    font-size: 13px;
+  }
+  
+  .choice-label {
+    width: 16px;
+    height: 16px;
+    font-size: 8px;
+  }
+  
+  .el-tag {
+    font-size: 9px;
+    padding: 0 4px;
+    line-height: 14px;
+  }
+}
+</style>
