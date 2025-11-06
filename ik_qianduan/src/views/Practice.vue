@@ -1053,15 +1053,34 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+/* 修改Element Plus按钮的默认颜色 */
+:deep(.el-button--primary) {
+  background-color: #ff69b4 !important;
+  border-color: #ff69b4 !important;
+  color: white !important;
+}
+
+:deep(.el-button--primary:hover) {
+  background-color: #ff85c0 !important;
+  border-color: #ff85c0 !important;
+  color: white !important;
+}
+
+:deep(.el-button--primary:focus) {
+  background-color: #ff69b4 !important;
+  border-color: #ff69b4 !important;
+  color: white !important;
+}
+
 .practice-page {
   min-height: 100vh;
   background: linear-gradient(
     to bottom,
-    #e6f7ff 0%,
-    #e6f7ff 20%,
-    #e6f7ff 40%,
-    #f5f6fa 60%,
-    #f5f6fa 100%
+    #ffe6f0 0%,
+    #ffe6f0 20%,
+    #fff0f5 40%,
+    #fff5f9 60%,
+    #fffafc 100%
   );
 }
 
@@ -1070,10 +1089,10 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #e6f7ff; /* 浅蓝色背景 */
+  background: #ffe6f0; /* 粉色背景 */
   padding: 0 40px;
   height: 64px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  box-shadow: 0 2px 8px rgba(255, 182, 193, 0.3);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -1093,7 +1112,7 @@ onMounted(async () => {
 .title {
   font-size: 1.5rem;
   font-weight: bold;
-  color: #333;
+  color: #ff69b4;
 }
 
 .nav-actions {
@@ -1117,7 +1136,7 @@ onMounted(async () => {
   width: 280px;
   background: #fff;
   border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 8px rgba(255, 182, 193, 0.2);
   min-height: 600px;
 }
 
@@ -1126,14 +1145,14 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: center;
   padding: 20px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid #ffd6e7;
   flex-wrap: wrap;
   gap: 10px;
 }
 
 .sidebar-header h3 {
   margin: 0;
-  color: #333;
+  color: #ff69b4;
 }
 
 .category-tree {
@@ -1150,7 +1169,7 @@ onMounted(async () => {
 }
 
 .category-count {
-  color: #999;
+  color: #ff9ec0;
   font-size: 12px;
 }
 
@@ -1180,9 +1199,9 @@ onMounted(async () => {
 .stats-info {
   margin-bottom: 20px;
   padding: 12px 16px;
-  background: #f8f9fa;
+  background: #fff0f5;
   border-radius: 8px;
-  border-left: 4px solid #409eff;
+  border-left: 4px solid #ff69b4;
 }
 
 /* 收藏模式提示 */
@@ -1199,25 +1218,25 @@ onMounted(async () => {
 .question-card {
   background: #fff;
   border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 12px rgba(255, 182, 193, 0.2);
   margin-bottom: 24px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid #ffd6e7;
   overflow: hidden;
   transition: all 0.3s ease;
 }
 
 .question-card:hover {
-  box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+  box-shadow: 0 4px 20px rgba(255, 182, 193, 0.3);
   transform: translateY(-2px);
 }
 
 .question-card.answered {
-  border-left: 4px solid #409eff;
+  border-left: 4px solid #ff69b4;
 }
 
 .question-card.correct {
-  border-left: 4px solid #409eff;
-}
+  border-left: 4px solid #ff69b4;
+} 
 
 .question-card:last-child {
   margin-bottom: 0;
@@ -1228,8 +1247,8 @@ onMounted(async () => {
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  background: #f8f9fa;
-  border-bottom: 1px solid #eee;
+  background: #fff0f5;
+  border-bottom: 1px solid #ffd6e7;
   flex-wrap: wrap;
   gap: 10px;
 }
@@ -1243,11 +1262,11 @@ onMounted(async () => {
 
 .question-number {
   font-weight: 600;
-  color: #409eff;
+  color: #ff69b4;
 }
 
 .category-name {
-  color: #666;
+  color: #ff9ec0;
   font-size: 14px;
 }
 
@@ -1279,7 +1298,7 @@ onMounted(async () => {
   align-items: center;
   padding: 12px 16px;
   margin-bottom: 8px;
-  background: #f8f9fa;
+  background: #fff0f5;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -1287,13 +1306,13 @@ onMounted(async () => {
 }
 
 .choice-item:hover {
-  background: #e6f7ff;
-  border-color: #409eff;
+  background: #ffe6f0;
+  border-color: #ff69b4;
 }
 
 .choice-item.selected {
-  background: #e6f7ff;
-  border: 1px solid #409eff;
+  background: #ffe6f0;
+  border: 1px solid #ff69b4;
 }
 
 .choice-item.correct {
@@ -1307,7 +1326,7 @@ onMounted(async () => {
   justify-content: center;
   width: 24px;
   height: 24px;
-  background: #409eff;
+  background: #ff69b4;
   color: white;
   border-radius: 50%;
   font-size: 12px;
@@ -1322,7 +1341,7 @@ onMounted(async () => {
 
 /* 选中状态下的选项标签颜色 */
 .choice-item.selected .choice-label {
-  background: #409eff;
+  background: #ff69b4;
 }
 
 .choice-content {
@@ -1347,8 +1366,8 @@ onMounted(async () => {
 
 /* 答案区域样式 */
 .answer-section {
-  background: #f0f9ff;
-  border: 1px solid #b3d8ff;
+  background: #fff0f5;
+  border: 1px solid #ffb6c1;
   border-radius: 8px;
   padding: 16px;
   margin-top: 16px;
@@ -1360,7 +1379,7 @@ onMounted(async () => {
   gap: 8px;
   margin-bottom: 12px;
   font-weight: 600;
-  color: #1890ff;
+  color: #ff69b4;
 }
 
 .answer-content {
@@ -1376,12 +1395,12 @@ onMounted(async () => {
   background: white;
   padding: 12px;
   border-radius: 6px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid #ffd6e7;
   white-space: pre-wrap;
 }
 
 .analysis-section {
-  border-top: 1px solid #d9d9d9;
+  border-top: 1px solid #ffd6e7;
   padding-top: 16px;
 }
 
@@ -1391,7 +1410,7 @@ onMounted(async () => {
   gap: 8px;
   margin-bottom: 8px;
   font-weight: 600;
-  color: #722ed1;
+  color: #ff69b4;
 }
 
 .analysis-content {
@@ -1431,37 +1450,37 @@ onMounted(async () => {
 .stat-item {
   text-align: center;
   padding: 20px;
-  background: #f8f9fa;
+  background: #fff0f5;
   border-radius: 8px;
 }
 
 .stat-number {
   font-size: 2rem;
   font-weight: bold;
-  color: #409eff;
+  color: #ff69b4;
   margin-bottom: 8px;
 }
 
 .stat-label {
-  color: #666;
+  color: #ff9ec0;
   font-size: 14px;
 }
 
 .stats-detail h4 {
   margin-bottom: 16px;
-  color: #333;
+  color: #ff69b4;
 }
 
-/* 橙黄色按钮样式 */
+/* 粉色按钮样式 */
 .orange-button {
-  background-color: #ffa500 !important;
-  border-color: #ffa500 !important;
+  background-color: #ff69b4 !important;
+  border-color: #ff69b4 !important;
   color: white !important;
 }
 
 .orange-button:hover {
-  background-color: #ffbd44 !important;
-  border-color: #ffbd44 !important;
+  background-color: #ff85c0 !important;
+  border-color: #ff85c0 !important;
   color: white !important;
 }
 
@@ -1598,7 +1617,7 @@ onMounted(async () => {
   }
   
   .stats-overview {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
   
   .stat-item {
