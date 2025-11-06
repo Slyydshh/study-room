@@ -25,6 +25,12 @@
   <div class="page-wrapper">
     <div class="side-background left-side"></div>
     <div class="main-content">
+      <!-- 在中间内容区域添加樱花装饰 -->
+      <div class="sakura-main sakura-main-1">🌸</div>
+      <div class="sakura-main sakura-main-2">🌸</div>
+      <div class="sakura-main sakura-main-3">🌸</div>
+      <div class="sakura-main sakura-main-4">🌸</div>
+      
       <div class="page-header">
         <el-page-header @back="goBack" title="返回" content="选择试卷开始考试" class="custom-header" />
       </div>
@@ -327,9 +333,7 @@ onMounted(() => {
     background-position: 0% 50%;
   }
 }
-</style>
 
-<style scoped>
 .page-wrapper {
   display: flex;
   min-height: 100vh;
@@ -355,7 +359,7 @@ onMounted(() => {
 }
 
 .main-content {
-  flex: 0 0 800px; /* 固定主内容区域宽度 */
+  flex: 3; /* 中间内容区域占比3 */
   padding: 20px;
   background: linear-gradient(135deg, #fff5f5, #fdf2f2, #fdf4f4);
   background-size: 400% 400%;
@@ -366,6 +370,7 @@ onMounted(() => {
   border: 1px solid rgba(255, 188, 198, 0.3);
   position: relative;
   overflow: hidden;
+  max-width: 1200px; /* 设置最大宽度 */
 }
 
 .main-content::before {
@@ -380,15 +385,36 @@ onMounted(() => {
 }
 
 /* 在主内容区域添加樱花装饰元素 */
-.main-content::after {
-  content: "🌸";
+.sakura-main {
   position: absolute;
-  top: 10px;
-  right: 10px;
   font-size: 24px;
-  opacity: 0.3;
-  transform: rotate(20deg);
-  z-index: -1;
+  z-index: 0;
+  opacity: 0.5;
+  animation: sway 5s infinite ease-in-out;
+}
+
+.sakura-main-1 {
+  top: 5%;
+  left: 5%;
+  animation: sway 6s infinite ease-in-out reverse;
+}
+
+.sakura-main-2 {
+  top: 10%;
+  right: 8%;
+  animation: sway 5s infinite ease-in-out;
+}
+
+.sakura-main-3 {
+  bottom: 15%;
+  left: 10%;
+  animation: sway 7s infinite ease-in-out;
+}
+
+.sakura-main-4 {
+  bottom: 8%;
+  right: 5%;
+  animation: sway 4s infinite ease-in-out reverse;
 }
 
 .page-header {
@@ -688,6 +714,15 @@ onMounted(() => {
   .main-content {
     width: 100%;
     flex: 1;
+    max-width: none;
+  }
+  
+  /* 在移动端也显示樱花装饰 */
+  .sakura-main {
+    position: absolute;
+    font-size: 20px;
+    z-index: 0;
+    opacity: 0.4;
   }
   
   .main-title {
@@ -727,7 +762,7 @@ onMounted(() => {
   
   .sakura,
   .sakura-falling {
-    display: none;
+    display: block; /* 确保在移动端显示樱花元素 */
   }
 }
 </style>
