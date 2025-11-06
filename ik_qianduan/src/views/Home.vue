@@ -156,12 +156,12 @@
             <h3>学习排行</h3>
             <p>查看学习排名，与同学竞争，激发学习动力</p>
           </div>
-          <div class="action-card" @click="goToAnalysis">
+         <div class="action-card" @click="goToAiSearch">
             <el-icon class="card-icon analysis-icon">
               <DataAnalysis />
             </el-icon>
-            <h3>AI分析</h3>
-            <p>智能学习报告，能力雷达图，个性化学习建议</p>
+            <h3>AI拍题</h3>
+            <p>拍照识别题目，AI智能解题，详细步骤解析</p>
           </div>
           <div class="action-card" @click="goToVideos">
             <el-icon class="card-icon video-icon">
@@ -700,8 +700,8 @@ const goToRanking = () => {
   router.push('/exam-ranking')
 }
 
-const goToAnalysis = () => {
-  router.push('/analysis')
+const goToAiSearch = () => {
+  router.push('/ai-search-question')
 }
 
 const goToVideos = () => {
