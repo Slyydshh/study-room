@@ -2,20 +2,25 @@
   <div class="home-page">
     <!-- 花瓣飘落效果 -->
     <div class="petal-container">
-      <div class="petal" v-for="i in 50" :key="i"></div>
+      <div class="petal" v-for="i in 50" :key="'petal-' + i"></div>
+    </div>
+    
+    <!-- 飘动表情效果 -->
+    <div class="emoji-container">
+      <div class="emoji" v-for="i in 20" :key="'emoji-' + i"></div>
     </div>
     
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
         <img src="../assets/logo.png" alt="logo" class="logo-img" />
-        <span class="title">IK智能练习室</span>
+        <span class="title">IK智能练习室 🎓</span>
       </div>
       <div class="nav-actions">
-        <el-button type="primary" @click="goToExam" icon="Document">考试入口</el-button>
-        <el-button @click="goToRanking" icon="Trophy">考试排行榜</el-button>
+        <el-button type="primary" @click="goToExam" icon="Document">考试入口 📝</el-button>
+        <el-button @click="goToRanking" icon="Trophy">考试排行榜 🏆</el-button>
         <el-button v-if="!userInfo" @click="showLoginDialog" icon="User">
-          登录/注册
+          登录/注册 🫂
         </el-button>
         <el-dropdown v-else @command="handleUserCommand">
           <el-button>
@@ -23,8 +28,8 @@
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
-              <el-dropdown-item command="admin" v-if="userInfo.role === 'admin'">后台管理</el-dropdown-item>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
+              <el-dropdown-item command="admin" v-if="userInfo.role === 'admin'">后台管理 ⚙️</el-dropdown-item>
+              <el-dropdown-item command="logout">退出登录 🚪</el-dropdown-item>
             </el-dropdown-menu>
           </template>
         </el-dropdown>
@@ -34,7 +39,7 @@
     <!-- 主体内容区域 -->
     <div class="main-container">
       <!-- 登录对话框 -->
-      <el-dialog v-model="loginDialogVisible" title="用户登录" width="400px" :close-on-click-modal="false">
+      <el-dialog v-model="loginDialogVisible" title="用户登录 🫂" width="400px" :close-on-click-modal="false">
         <el-form :model="loginForm" :rules="loginRules" ref="loginFormRef" label-width="80px">
           <el-form-item label="用户名" prop="username">
             <el-input v-model="loginForm.username" placeholder="请输入用户名" />
@@ -45,15 +50,15 @@
         </el-form>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="showRegisterDialog">没有账号？去注册</el-button>
-            <el-button type="primary" @click="handleLogin" :loading="loginLoading">登录</el-button>
-            <el-button @click="loginDialogVisible = false">取消</el-button>
+            <el-button @click="showRegisterDialog">没有账号？去注册 ✨</el-button>
+            <el-button type="primary" @click="handleLogin" :loading="loginLoading">登录 🚀</el-button>
+            <el-button @click="loginDialogVisible = false">取消 ❌</el-button>
           </div>
         </template>
       </el-dialog>
 
       <!-- 注册对话框 -->
-      <el-dialog v-model="registerDialogVisible" title="用户注册" width="400px" :close-on-click-modal="false">
+      <el-dialog v-model="registerDialogVisible" title="用户注册 ✨" width="400px" :close-on-click-modal="false">
         <el-form :model="registerForm" :rules="registerRules" ref="registerFormRef" label-width="80px">
           <el-form-item label="用户名" prop="username">
             <el-input v-model="registerForm.username" placeholder="请输入用户名" />
@@ -69,16 +74,16 @@
           </el-form-item>
           <el-form-item label="角色" prop="role">
             <el-select v-model="registerForm.role" placeholder="请选择角色">
-              <el-option label="学生" value="student" />
-              <el-option label="教师" value="teacher" />
+              <el-option label="学生 📚" value="student" />
+              <el-option label="教师 👨‍🏫" value="teacher" />
             </el-select>
           </el-form-item>
         </el-form>
         <template #footer>
           <div class="dialog-footer">
-            <el-button @click="showLoginDialog">已有账号？去登录</el-button>
-            <el-button type="primary" @click="handleRegister" :loading="registerLoading">注册</el-button>
-            <el-button @click="registerDialogVisible = false">取消</el-button>
+            <el-button @click="showLoginDialog">已有账号？去登录 🫂</el-button>
+            <el-button type="primary" @click="handleRegister" :loading="registerLoading">注册 🎉</el-button>
+            <el-button @click="registerDialogVisible = false">取消 ❌</el-button>
           </div>
         </template>
       </el-dialog>
@@ -92,6 +97,10 @@
             <el-carousel-item v-for="(banner, index) in bannerList" :key="index">
               <div class="banner-item" @click="handleBannerClick(banner)">
                 <img :src="banner.imageUrl" alt="" class="banner-img" />
+                <div class="banner-overlay">
+                  <h3 class="banner-title">{{ banner.title }}</h3>
+                  <p class="banner-desc">{{ banner.description }}</p>
+                </div>
               </div>
             </el-carousel-item>
           </el-carousel>
@@ -103,7 +112,7 @@
             <el-icon class="notice-icon">
               <Bell />
             </el-icon>
-            <span class="notice-title">系统公告</span>
+            <span class="notice-title">系统公告 📢</span>
           </div>
           <div class="notice-carousel">
             <el-carousel direction="vertical" :interval="3000" height="220px" :show-arrow="false"
@@ -115,7 +124,7 @@
                     <span class="date-month">{{ formatNoticeDate(notice.createTime).month }}</span>
                   </div>
                   <div class="notice-content">
-                    <h4 class="notice-item-title">{{ notice.title }}</h4>
+                    <h4 class="notice-item-title">{{ notice.title }} 📌</h4>
                     <p class="notice-item-desc">{{ notice.content }}</p>
                     <div class="notice-meta">
                       <el-tag size="small" :type="getNoticeTypeTag(notice.type)">
@@ -133,41 +142,41 @@
 
       <!-- 快捷功能区域 -->
       <div class="quick-actions">
-        <h2 class="section-title">快捷功能</h2>
+        <h2 class="section-title">快捷功能 ⚡</h2>
         <div class="action-cards">
           <div class="action-card" @click="goToExam">
             <el-icon class="card-icon exam-icon">
               <Document />
             </el-icon>
-            <h3>智能考试</h3>
+            <h3>智能考试 📝</h3>
             <p>AI智能出题，自动批阅，精准评估学习效果</p>
           </div>
           <div class="action-card" @click="goToPractice">
             <el-icon class="card-icon practice-icon">
               <Edit />
             </el-icon>
-            <h3>智能刷题</h3>
+            <h3>智能刷题 ✏️</h3>
             <p>AI推荐题目，个性化练习，智能分析弱项</p>
           </div>
           <div class="action-card" @click="goToRanking">
             <el-icon class="card-icon ranking-icon">
               <Trophy />
             </el-icon>
-            <h3>学习排行</h3>
+            <h3>学习排行 🏆</h3>
             <p>查看学习排名，与同学竞争，激发学习动力</p>
           </div>
          <div class="action-card" @click="goToAiSearch">
             <el-icon class="card-icon analysis-icon">
               <DataAnalysis />
             </el-icon>
-            <h3>AI拍题</h3>
+            <h3>AI拍题 📷</h3>
             <p>拍照识别题目，AI智能解题，详细步骤解析</p>
           </div>
           <div class="action-card" @click="goToVideos">
             <el-icon class="card-icon video-icon">
               <VideoPlay />
             </el-icon>
-            <h3>视频百科</h3>
+            <h3>视频百科 🎬</h3>
             <p>技术点讲解视频，分类学习，互动点赞分享</p>
           </div>
         </div>
@@ -176,7 +185,7 @@
       <!-- 热门题目推荐 -->
       <div class="popular-section">
         <div class="section-header">
-          <h2 class="section-title">热门题目</h2>
+          <h2 class="section-title">热门题目 🔥</h2>
           <el-button text @click="goToPractice">查看更多 →</el-button>
         </div>
         <div class="popular-grid">
@@ -189,10 +198,10 @@
                 {{ getDifficultyText(question.difficulty) }}
               </el-tag>
             </div>
-            <h4 class="question-title">{{ question.title }}</h4>
-            <p class="question-category">{{ question.categoryName }}</p>
+            <h4 class="question-title">{{ question.title }} </h4>
+            <p class="question-category">{{ question.categoryName }} </p>
             <div class="question-stats">
-              <span class="view-count"><el-icon><View /></el-icon> {{ question.viewCount || 0 }}次查看</span>
+              <span class="view-count"><el-icon><View /></el-icon> {{ question.viewCount || 0 }}次查看 </span>
             </div>
           </div>
         </div>
@@ -207,7 +216,7 @@
             </el-icon>
             <div class="stat-content">
               <h3 class="stat-number">{{ stats.questionCount || 0 }}</h3>
-              <p class="stat-label">题目总数</p>
+              <p class="stat-label">题目总数 📚</p>
             </div>
           </div>
           <div class="stat-card">
@@ -216,7 +225,7 @@
             </el-icon>
             <div class="stat-content">
               <h3 class="stat-number">{{ stats.userCount || 0 }}</h3>
-              <p class="stat-label">用户总数</p>
+              <p class="stat-label">用户总数 👥</p>
             </div>
           </div>
           <div class="stat-card">
@@ -225,7 +234,7 @@
             </el-icon>
             <div class="stat-content">
               <h3 class="stat-number">{{ stats.examCount || 0 }}</h3>
-              <p class="stat-label">考试场次</p>
+              <p class="stat-label">考试场次 📅</p>
             </div>
           </div>
           <div class="stat-card">
@@ -234,7 +243,7 @@
             </el-icon>
             <div class="stat-content">
               <h3 class="stat-number">{{ stats.todayExamCount || 0 }}</h3>
-              <p class="stat-label">今日考试</p>
+              <p class="stat-label">今日考试 ✨</p>
             </div>
           </div>
         </div>
@@ -242,7 +251,7 @@
     </div>
 
     <!-- 管理员登录对话框 -->
-    <el-dialog v-model="adminLoginVisible" title="管理员登录" width="400px" :close-on-click-modal="false">
+    <el-dialog v-model="adminLoginVisible" title="管理员登录 ⚙️" width="400px" :close-on-click-modal="false">
       <el-form :model="adminLoginForm" :rules="adminLoginRules" ref="adminLoginFormRef" label-width="80px">
         <el-form-item label="用户名" prop="username">
           <el-input v-model="adminLoginForm.username" placeholder="请输入用户名" />
@@ -252,13 +261,13 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="adminLoginVisible = false">取消</el-button>
-        <el-button type="primary" @click="handleAdminLogin" :loading="adminLoginLoading">登录</el-button>
+        <el-button @click="adminLoginVisible = false">取消 ❌</el-button>
+        <el-button type="primary" @click="handleAdminLogin" :loading="adminLoginLoading">登录 🚀</el-button>
       </template>
     </el-dialog>
 
     <!-- 公告详情对话框 -->
-    <el-dialog v-model="noticeDetailVisible" :title="selectedNotice?.title" width="600px">
+    <el-dialog v-model="noticeDetailVisible" :title="selectedNotice?.title + ' 📌'" width="600px">
       <div class="notice-detail" v-if="selectedNotice">
         <div class="notice-detail-meta">
           <el-tag :type="getNoticeTypeTag(selectedNotice.type)">
@@ -286,20 +295,119 @@ const router = useRouter()
 // 用户信息
 const userInfo = ref(null)
 // 轮播图数据
-const bannerList = ref([])
+const bannerList = ref([
+  {
+    id: 1,
+    title: '智能AI生成题目 🤖',
+    description: '利用先进AI技术，快速生成高质量考试题目',
+    imageUrl: '/api/banners/ai-generate.jpg',
+    linkUrl: '/ai-generate',
+    isActive: true
+  },
+  {
+    id: 2,
+    title: '海量题库资源 📖',
+    description: '覆盖多个学科领域，题目类型丰富多样',
+    imageUrl: '/api/banners/question-bank.jpg',
+    linkUrl: '/practice',
+    isActive: true
+  },
+  {
+    id: 3,
+    title: '智能学习分析 📊',
+    description: '详细的答题报告，帮助您精准提升',
+    imageUrl: '/api/banners/analysis.jpg',
+    linkUrl: '/analysis',
+    isActive: true
+  }
+])
 
 // 公告数据
-const noticeList = ref([])
+const noticeList = ref([
+  {
+    id: 1,
+    title: '系统升级公告',
+    content: '为了提供更好的服务体验，系统将于本周末进行升级维护。维护期间可能会出现短暂的服务中断，请大家合理安排考试时间。感谢您的理解与配合！',
+    type: 'SYSTEM',
+    createTime: '2024-06-24 10:00:00',
+    isActive: true
+  },
+  {
+    id: 2,
+    title: '新增AI智能生成功能',
+    content: '我们很高兴地宣布，系统新增了AI智能生成题目功能，可以快速生成高质量的考试题目。该功能支持多种题型和难度级别，让出题更加高效便捷。',
+    type: 'FEATURE',
+    createTime: '2024-06-23 15:30:00',
+    isActive: true
+  },
+  {
+    id: 3,
+    title: '考试注意事项',
+    content: '各位同学在参加在线考试时，请确保网络连接稳定，不要随意切换窗口。考试过程中如遇到技术问题，请及时联系技术支持。祝大家取得好成绩！',
+    type: 'NOTICE',
+    createTime: '2024-06-22 09:00:00',
+    isActive: true
+  }
+])
 
 // 热门题目数据
-const popularQuestions = ref([])
+const popularQuestions = ref([
+  {
+    id: 1,
+    title: 'Vue3中setup函数的返回值可以是什么类型',
+    categoryName: '前端开发',
+    type: 'CHOICE',
+    difficulty: 'MEDIUM',
+    viewCount: 128
+  },
+  {
+    id: 2,
+    title: 'JavaScript中的闭包是如何形成的',
+    categoryName: '前端开发',
+    type: 'TEXT',
+    difficulty: 'HARD',
+    viewCount: 96
+  },
+  {
+    id: 3,
+    title: 'CSS的flex布局中justify-content属性默认值是flex-start',
+    categoryName: '前端开发',
+    type: 'JUDGE',
+    difficulty: 'EASY',
+    viewCount: 156
+  },
+  {
+    id: 4,
+    title: 'HTTP状态码403表示什么含义',
+    categoryName: '计算机网络',
+    type: 'CHOICE',
+    difficulty: 'MEDIUM',
+    viewCount: 112
+  },
+  {
+    id: 5,
+    title: 'React的生命周期中componentDidMount会在什么时机执行',
+    categoryName: '前端开发',
+    type: 'TEXT',
+    difficulty: 'MEDIUM',
+    viewCount: 89
+  },
+  {
+    id: 6,
+    title: 'Python中的列表推导式可以替代for循环和if判断的组合',
+    categoryName: '后端开发',
+    type: 'JUDGE',
+    difficulty: 'EASY',
+    viewCount: 134
+  }
+])
 
 // 统计数据
 const stats = ref({
-  questionCount: 0,
-  userCount: 0,
-  examCount: 0,
-  todayExamCount: 0
+  questionCount: 1286,
+  userCount: 532,
+  examCount: 289,
+  todayExamCount: 36
 })
 
 // 登录相关
@@ -379,23 +487,23 @@ const handleLogin = async () => {
         if (res.code === 200) {
           localStorage.setItem('userInfo', JSON.stringify(res.data))
           userInfo.value = res.data
-          ElMessage.success('登录成功')
+          ElMessage.success('登录成功 🎉')
           loginDialogVisible.value = false
           loginForm.username = ''
           loginForm.password = ''
         } else {
-          ElMessage.error(res.message || '登录失败')
+          ElMessage.error(res.message || '登录失败 ❌')
         }
       } catch (error) {
         if (error.response?.data?.message) {
           const msg = error.response.data.message
           if (msg.includes('账号已被封禁')) {
-            ElMessage.error('账号已被封禁，请联系管理员')
+            ElMessage.error('账号已被封禁，请联系管理员 ❌')
           } else {
             ElMessage.error(msg)
           }
         } else {
-          ElMessage.error('登录失败，账号密码可能存在错误，请重试！')
+          ElMessage.error('登录失败，账号密码可能存在错误，请重试！ ❌')
         }
       } finally {
         loginLoading.value = false
@@ -425,7 +533,7 @@ const handleRegister = async () => {
         })
 
         if (res.code === 200) {
-          ElMessage.success('注册成功，请登录')
+          ElMessage.success('注册成功，请登录 🎉')
           registerDialogVisible.value = false
           registerForm.username = ''
           registerForm.realName = ''
@@ -434,10 +542,10 @@ const handleRegister = async () => {
           registerForm.role = ''
           loginDialogVisible.value = true
         } else {
-          ElMessage.error(res.message || '注册失败')
+          ElMessage.error(res.message || '注册失败 ❌')
         }
       } catch (e) {
-        ElMessage.error('注册失败：' + (e.response?.data?.message || e.message))
+        ElMessage.error('注册失败：' + (e.response?.data?.message || e.message) + ' ❌')
       } finally {
         registerLoading.value = false
       }
@@ -459,14 +567,14 @@ const handleUserCommand = (command) => {
 
 // 退出登录
 const handleLogout = () => {
-  ElMessageBox.confirm('确定要退出登录吗？', '提示', {
+  ElMessageBox.confirm('确定要退出登录吗？ 🚪', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
     type: 'warning'
   }).then(() => {
     localStorage.removeItem('userInfo')
     userInfo.value = null
-    ElMessage.success('已退出登录')
+    ElMessage.success('已退出登录 ✅')
   }).catch(() => {})
 }
 
@@ -491,34 +599,14 @@ const activeBannerIndex = ref(0)
 const getBannerList = async () => {
   try {
     const res = await request.get('/api/banners/active')
-    bannerList.value = res.data || []
+    if (res.data && res.data.length > 0) {
+      bannerList.value = res.data.map(item => ({
+        ...item,
+        title: item.title + (item.title.includes('AI') ? ' 🤖' : item.title.includes('题库') ? ' 📖' : ' 📊')
+      }))
+    }
   } catch (error) {
-    bannerList.value = [
-      {
-        id: 1,
-        title: '智能AI生成题目',
-        description: '利用先进AI技术，快速生成高质量考试题目',
-        imageUrl: '/api/banners/ai-generate.jpg',
-        linkUrl: '/ai-generate',
-        isActive: true
-      },
-      {
-        id: 2,
-        title: '海量题库资源',
-        description: '覆盖多个学科领域，题目类型丰富多样',
-        imageUrl: '/api/banners/question-bank.jpg',
-        linkUrl: '/practice',
-        isActive: true
-      },
-      {
-        id: 3,
-        title: '智能学习分析',
-        description: '详细的答题报告，帮助您精准提升',
-        imageUrl: '/api/banners/analysis.jpg',
-        linkUrl: '/analysis',
-        isActive: true
-      }
-    ]
+    console.log('轮播图数据获取失败，使用默认数据')
   }
 }
 
@@ -526,34 +614,11 @@ const getBannerList = async () => {
 const getNoticeList = async () => {
   try {
     const res = await request.get('/api/notices/latest', { params: { limit: 5 } })
-    noticeList.value = res.data || []
+    if (res.data && res.data.length > 0) {
+      noticeList.value = res.data
+    }
   } catch (error) {
-    noticeList.value = [
-      {
-        id: 1,
-        title: '系统升级公告',
-        content: '为了提供更好的服务体验，系统将于本周末进行升级维护。维护期间可能会出现短暂的服务中断，请大家合理安排考试时间。感谢您的理解与配合！',
-        type: 'SYSTEM',
-        createTime: '2024-06-24 10:00:00',
-        isActive: true
-      },
-      {
-        id: 2,
-        title: '新增AI智能生成功能',
-        content: '我们很高兴地宣布，系统新增了AI智能生成题目功能，可以快速生成高质量的考试题目。该功能支持多种题型和难度级别，让出题更加高效便捷。',
-        type: 'FEATURE',
-        createTime: '2024-06-23 15:30:00',
-        isActive: true
-      },
-      {
-        id: 3,
-        title: '考试注意事项',
-        content: '各位同学在参加在线考试时，请确保网络连接稳定，不要随意切换窗口。考试过程中如遇到技术问题，请及时联系技术支持。祝大家取得好成绩！',
-        type: 'NOTICE',
-        createTime: '2024-06-22 09:00:00',
-        isActive: true
-      }
-    ]
+    console.log('公告数据获取失败，使用默认数据')
   }
 }
 
@@ -561,7 +626,9 @@ const getNoticeList = async () => {
 const getPopularQuestions = async () => {
   try {
     const res = await request.get('/api/questions/popular', { params: { size: 6 } })
-    popularQuestions.value = res.data || []
+    if (res.data && res.data.length > 0) {
+      popularQuestions.value = res.data
+    }
   } catch (error) {
     console.error('获取热门题目失败：', error)
   }
@@ -578,21 +645,9 @@ const getStats = async () => {
         examCount: res.data.examCount || 0,
         todayExamCount: res.data.todayExamCount || 0
       }
-    } else {
-      stats.value = {
-        questionCount: 0,
-        userCount: 0,
-        examCount: 0,
-        todayExamCount: 0
-      }
     }
   } catch (error) {
-    stats.value = {
-      questionCount: 0,
-      userCount: 0,
-      examCount: 0,
-      todayExamCount: 0
-    }
+    console.log('统计数据获取失败，使用默认数据')
   }
 }
 
@@ -722,12 +777,13 @@ const handleAdminLogin = async () => {
       try {
         const res = await request.post('/api/user/login', adminLoginForm)
         localStorage.setItem('userInfo', JSON.stringify(res.data))
-        ElMessage.success('登录成功，正在跳转到管理员后台...')
+        ElMessage.success('登录成功，正在跳转到管理员后台... 🎉')
         adminLoginVisible.value = false
         adminLoginForm.username = ''
         adminLoginForm.password = ''
         router.push('/admin')
       } catch (e) {
+        ElMessage.error('管理员登录失败 ❌')
       } finally {
         adminLoginLoading.value = false
       }
@@ -742,7 +798,61 @@ onMounted(() => {
   getNoticeList()
   getPopularQuestions()
   getStats()
+  initPetals()
+  initEmojis() // 初始化飘动表情
 })
+
+// 初始化花瓣
+const initPetals = () => {
+  const petals = document.querySelectorAll('.petal')
+  petals.forEach(petal => {
+    // 随机水平位置
+    const left = Math.random() * 100
+    petal.style.left = `${left}%`
+    // 随机动画延迟
+    const delay = Math.random() * 20
+    petal.style.animationDelay = `${delay}s`
+    // 随机透明度
+    const opacity = 0.4 + Math.random() * 0.6
+    petal.style.opacity = opacity
+    // 随机旋转角度
+    const rotate = Math.random() * 360
+    petal.style.transform = `rotate(${rotate}deg)`
+  })
+}
+
+// 初始化飘动表情
+const initEmojis = () => {
+  // 学习相关的表情集合
+  const emojis = ['📚', '✏️', '📝', '🔤', '🧮', '🔢', '📐', '🔬', '📊', '💡', '🧠', '🎯', '🌟', '📈', '📌', '🔑', '📎', '🔖', '📁', '📂'];
+  
+  const emojiElements = document.querySelectorAll('.emoji')
+  emojiElements.forEach(emoji => {
+    // 随机选择表情
+    const randomEmoji = emojis[Math.floor(Math.random() * emojis.length)]
+    emoji.textContent = randomEmoji
+    
+    // 随机水平位置
+    const left = Math.random() * 100
+    emoji.style.left = `${left}%`
+    
+    // 随机动画延迟
+    const delay = Math.random() * 20
+    emoji.style.animationDelay = `${delay}s`
+    
+    // 随机大小
+    const size = 16 + Math.random() * 16
+    emoji.style.fontSize = `${size}px`
+    
+    // 随机旋转角度
+    const rotate = Math.random() * 360
+    emoji.style.transform = `rotate(${rotate}deg)`
+    
+    // 随机不透明度
+    const opacity = 0.6 + Math.random() * 0.3
+    emoji.style.opacity = opacity
+  })
+}
 
 // 组件卸载前清理
 onBeforeUnmount(() => {})
@@ -758,7 +868,7 @@ onBeforeUnmount(() => {})
   overflow-x: hidden;
 }
 
-/* 添加花瓣飘落动画效果 */
+/* 花瓣飘落效果 */
 .petal-container {
   position: fixed;
   top: 0;
@@ -777,105 +887,102 @@ onBeforeUnmount(() => {})
   opacity: 0.7;
   animation: falling linear infinite;
   box-shadow: 0 0 5px rgba(248, 165, 194, 0.5);
+  transition: all 0.3s ease;
 }
 
+/* 飘动表情效果 */
+.emoji-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.emoji {
+  position: absolute;
+  top: -30px;
+  font-size: 20px;
+  animation: falling linear infinite;
+  opacity: 0.8;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  transition: all 0.3s ease;
+}
+
+/* 飘落动画（同时适用于花瓣和表情） */
 @keyframes falling {
-  to {
-    transform: translateY(105vh) rotate(360deg);
+  0% {
+    transform: translateY(0) rotate(0deg) translateX(0);
+    opacity: 0.7;
+  }
+  25% {
+    transform: translateY(25vh) rotate(90deg) translateX(10px);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(50vh) rotate(180deg) translateX(-10px);
+    opacity: 0.5;
+  }
+  75% {
+    transform: translateY(75vh) rotate(270deg) translateX(5px);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(105vh) rotate(360deg) translateX(-5px);
+    opacity: 0.3;
   }
 }
 
-/* 设置花瓣大小和动画参数 */
+/* 花瓣大小和动画参数 */
 .petal:nth-child(odd) {
   width: 12px;
   height: 8px;
   animation-duration: 8s;
-  animation-delay: 0s;
 }
 
 .petal:nth-child(even) {
   width: 10px;
   height: 6px;
   animation-duration: 12s;
-  animation-delay: 2s;
 }
 
 .petal:nth-child(3n) {
   width: 8px;
   height: 5px;
   animation-duration: 10s;
-  animation-delay: 1s;
 }
 
 .petal:nth-child(5n) {
   width: 14px;
   height: 9px;
   animation-duration: 15s;
-  animation-delay: 0.5s;
 }
 
-/* 随机分布花瓣 */
-.petal:nth-child(1) { left: 5%; }
-.petal:nth-child(2) { left: 15%; }
-.petal:nth-child(3) { left: 25%; }
-.petal:nth-child(4) { left: 35%; }
-.petal:nth-child(5) { left: 45%; }
-.petal:nth-child(6) { left: 55%; }
-.petal:nth-child(7) { left: 65%; }
-.petal:nth-child(8) { left: 75%; }
-.petal:nth-child(9) { left: 85%; }
-.petal:nth-child(10) { left: 95%; }
+/* 表情动画参数（与花瓣错开时间） */
+.emoji:nth-child(odd) {
+  animation-duration: 14s;
+}
 
-.petal:nth-child(11) { left: 2%; animation-delay: 1s; }
-.petal:nth-child(12) { left: 12%; animation-delay: 2s; }
-.petal:nth-child(13) { left: 22%; animation-delay: 3s; }
-.petal:nth-child(14) { left: 32%; animation-delay: 4s; }
-.petal:nth-child(15) { left: 42%; animation-delay: 5s; }
-.petal:nth-child(16) { left: 52%; animation-delay: 6s; }
-.petal:nth-child(17) { left: 62%; animation-delay: 7s; }
-.petal:nth-child(18) { left: 72%; animation-delay: 8s; }
-.petal:nth-child(19) { left: 82%; animation-delay: 9s; }
-.petal:nth-child(20) { left: 92%; animation-delay: 10s; }
+.emoji:nth-child(even) {
+  animation-duration: 18s;
+}
 
-.petal:nth-child(21) { left: 7%; animation-delay: 0.5s; }
-.petal:nth-child(22) { left: 17%; animation-delay: 1.5s; }
-.petal:nth-child(23) { left: 27%; animation-delay: 2.5s; }
-.petal:nth-child(24) { left: 37%; animation-delay: 3.5s; }
-.petal:nth-child(25) { left: 47%; animation-delay: 4.5s; }
-.petal:nth-child(26) { left: 57%; animation-delay: 5.5s; }
-.petal:nth-child(27) { left: 67%; animation-delay: 6.5s; }
-.petal:nth-child(28) { left: 77%; animation-delay: 7.5s; }
-.petal:nth-child(29) { left: 87%; animation-delay: 8.5s; }
-.petal:nth-child(30) { left: 97%; animation-delay: 9.5s; }
+.emoji:nth-child(3n) {
+  animation-duration: 16s;
+}
 
-.petal:nth-child(31) { left: 3%; animation-delay: 2s; }
-.petal:nth-child(32) { left: 13%; animation-delay: 4s; }
-.petal:nth-child(33) { left: 23%; animation-delay: 6s; }
-.petal:nth-child(34) { left: 33%; animation-delay: 8s; }
-.petal:nth-child(35) { left: 43%; animation-delay: 10s; }
-.petal:nth-child(36) { left: 53%; animation-delay: 12s; }
-.petal:nth-child(37) { left: 63%; animation-delay: 14s; }
-.petal:nth-child(38) { left: 73%; animation-delay: 16s; }
-.petal:nth-child(39) { left: 83%; animation-delay: 18s; }
-.petal:nth-child(40) { left: 93%; animation-delay: 20s; }
-
-.petal:nth-child(41) { left: 8%; animation-delay: 1.2s; }
-.petal:nth-child(42) { left: 18%; animation-delay: 2.4s; }
-.petal:nth-child(43) { left: 28%; animation-delay: 3.6s; }
-.petal:nth-child(44) { left: 38%; animation-delay: 4.8s; }
-.petal:nth-child(45) { left: 48%; animation-delay: 6s; }
-.petal:nth-child(46) { left: 58%; animation-delay: 7.2s; }
-.petal:nth-child(47) { left: 68%; animation-delay: 8.4s; }
-.petal:nth-child(48) { left: 78%; animation-delay: 9.6s; }
-.petal:nth-child(49) { left: 88%; animation-delay: 10.8s; }
-.petal:nth-child(50) { left: 98%; animation-delay: 12s; }
+.emoji:nth-child(5n) {
+  animation-duration: 20s;
+}
 
 /* 导航栏样式 */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深导航栏背景色 */
+  background: linear-gradient(to right, #f78fb3, #f56b9c);
   padding: 0 40px;
   height: 64px;
   box-shadow: 0 2px 10px rgba(245, 107, 156, 0.4);
@@ -953,10 +1060,41 @@ onBeforeUnmount(() => {})
   box-shadow: 0 4px 15px rgba(255, 107, 156, 0.2);
 }
 
+.banner-item {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
 .banner-img {
   width: 100%;
   height: 280px;
   object-fit: cover;
+}
+
+/* 轮播图文字叠加层 */
+.banner-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  padding: 20px;
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  color: #fff;
+}
+
+.banner-title {
+  font-size: 1.2rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.banner-desc {
+  font-size: 0.9rem;
+  opacity: 0.9;
 }
 
 /* 公告区域 */
@@ -972,7 +1110,7 @@ onBeforeUnmount(() => {})
   display: flex;
   align-items: center;
   padding: 16px 20px;
-  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深公告标题背景色 */
+  background: linear-gradient(to right, #f78fb3, #f56b9c);
   color: #fff;
 }
 
@@ -984,6 +1122,9 @@ onBeforeUnmount(() => {})
 .notice-title {
   font-size: 1rem;
   font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .notice-carousel {
@@ -1042,6 +1183,9 @@ onBeforeUnmount(() => {})
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .notice-item-desc {
@@ -1078,6 +1222,9 @@ onBeforeUnmount(() => {})
   margin-bottom: 30px;
   padding-bottom: 10px;
   border-bottom: 2px solid #f8a5c2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .action-cards {
@@ -1106,7 +1253,7 @@ onBeforeUnmount(() => {})
   left: 0;
   width: 100%;
   height: 4px;
-  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深卡片顶部装饰色 */
+  background: linear-gradient(to right, #f78fb3, #f56b9c);
 }
 
 .action-card:hover {
@@ -1126,6 +1273,10 @@ onBeforeUnmount(() => {})
   font-weight: bold;
   margin-bottom: 8px;
   color: #ff4d80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 .action-card p {
@@ -1159,8 +1310,8 @@ onBeforeUnmount(() => {})
   box-shadow: 0 3px 8px rgba(255, 107, 156, 0.1);
   transition: all 0.3s ease;
   border: 1px solid #fbc6d9;
-  position: relative; /* 作为定位父容器 */
-  min-height: 130px; /* 确保有足够高度容纳内容 */
+  position: relative;
+  min-height: 130px;
 }
 
 .popular-card:hover {
@@ -1184,22 +1335,28 @@ onBeforeUnmount(() => {})
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 2; /* 最多显示2行 */
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  padding-right: 80px; /* 预留查看次数的空间 */
+  padding-right: 80px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .question-category {
   font-size: 0.8rem;
   color: #ff6b9c;
-  margin-bottom: 30px; /* 增加底部距离，避免被查看次数覆盖 */
+  margin-bottom: 30px;
   font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .question-stats {
-  position: absolute; /* 固定定位 */
-  bottom: 16px; /* 距离底部16px */
-  right: 16px; /* 距离右侧16px */
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
   font-size: 0.75rem;
   color: #999;
 }
@@ -1240,7 +1397,7 @@ onBeforeUnmount(() => {})
   left: 0;
   width: 100%;
   height: 4px;
-  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深统计卡片顶部装饰色 */
+  background: linear-gradient(to right, #f78fb3, #f56b9c);
 }
 
 .stat-card:hover {
@@ -1265,6 +1422,10 @@ onBeforeUnmount(() => {})
 .stat-label {
   font-size: 0.9rem;
   color: #666;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
 }
 
 /* 公告详情对话框 */
@@ -1275,7 +1436,7 @@ onBeforeUnmount(() => {})
 }
 
 .el-dialog__header {
-  background: linear-gradient(to right, #fcd1df, #f7a5c2); /* 进一步加深对话框头部背景色 */
+  background: linear-gradient(to right, #fcd1df, #f7a5c2);
   padding: 15px 20px;
   border-bottom: 1px solid #fbc6d9;
 }
@@ -1283,11 +1444,17 @@ onBeforeUnmount(() => {})
 .el-dialog__title {
   color: #ff4d80;
   font-weight: bold;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* 按钮样式 */
 .el-button {
   border-radius: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* 响应式设计 */
@@ -1351,7 +1518,12 @@ onBeforeUnmount(() => {})
     padding: 18px;
   }
   
+  /* 减少小屏幕上的元素数量 */
   .petal:nth-child(n+20) {
     display: none;
   }
-}</style>
+  .emoji:nth-child(n+10) {
+    display: none;
+  }
+}
+</style>
