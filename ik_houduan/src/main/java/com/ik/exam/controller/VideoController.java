@@ -96,6 +96,33 @@ public class VideoController {
     }
 
     /**
+     * 获取按点赞量排序的视频列表
+     * @param limit 限制数量，默认10
+     * @return 按点赞量排序的视频列表
+     */
+    @GetMapping("/liked")
+    @Operation(summary = "获取点赞最多视频", description = "根据点赞数量获取视频列表，按点赞数降序排列")
+    public Result<List<Video>> getMostLikedVideos(
+            @Parameter(description = "限制数量，默认10") @RequestParam(defaultValue = "10") Integer limit) {
+        List<Video> videos = videoService.getMostLikedVideos(limit);
+        return Result.success(videos);
+    }
+
+    /**
+     * 获取按时长排序的视频列表
+     * @param limit 限制数量，默认10
+     * @param order 排序方式，asc升序，desc降序，默认desc
+     * @return 按时长排序的视频列表
+     */
+    @GetMapping("/duration")
+    @Operation(summary = "获取按时长排序视频", description = "根据视频时长获取视频列表，支持升序和降序排列")
+    public Result<List<Video>> getVideosByDuration(
+            @Parameter(description = "限制数量，默认10") @RequestParam(defaultValue = "10") Integer limit,
+            @Parameter(description = "排序方式，asc升序，desc降序，默认desc") @RequestParam(defaultValue = "desc") String order) {
+        List<Video> videos = videoService.getVideosByDuration(limit, order);
+        return Result.success(videos);
+    }
+    /**
      * 记录视频观看
      * @param videoId 视频ID
      * @param viewDuration 观看时长（秒）

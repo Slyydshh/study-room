@@ -132,4 +132,18 @@ public interface VideoService {
      * @return 详细统计数据
      */
     Map<String, Object> getVideoDetailStats(Long videoId, Integer days);
+    /**
+     * 获取点赞最多的视频列表
+     * @param limit 限制数量
+     * @return 视频列表
+     */
+    List<Video> getMostLikedVideos(Integer limit);
+
+    /**
+     * 获取按时长排序的视频列表
+     * @param limit 限制数量
+     * @param order 排序方式
+     * @return 视频列表
+     */
+    List<Video> getVideosByDuration(Integer limit, String order);
 } 

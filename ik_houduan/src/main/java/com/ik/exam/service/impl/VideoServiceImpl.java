@@ -182,6 +182,20 @@ public class VideoServiceImpl implements VideoService {
     }
 
     @Override
+    public List<Video> getMostLikedVideos(Integer limit) {
+        List<Video> videos = videoMapper.getMostLikedVideos(limit);
+        videos.forEach(this::formatVideoInfo);
+        return videos;
+    }
+
+    @Override
+    public List<Video> getVideosByDuration(Integer limit, String order) {
+        List<Video> videos = videoMapper.getVideosByDuration(limit, order);
+        videos.forEach(this::formatVideoInfo);
+        return videos;
+    }
+
+    @Override
     @Transactional
     public Map<String, Object> submitVideo(Video video, MultipartFile videoFile, MultipartFile coverFile) {
         Map<String, Object> result = new HashMap<>();

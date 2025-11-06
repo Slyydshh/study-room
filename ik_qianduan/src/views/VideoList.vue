@@ -59,11 +59,11 @@
                 热门
               </el-button>
               <el-button 
-                :type="sortType === 'mostViewed' ? 'primary' : ''"
-                @click="changeSortType('mostViewed')"
+                :type="sortType === 'duration' ? 'primary' : ''"
+                @click="changeSortType('duration')"
                 size="small"
               >
-                观看
+                时长
               </el-button>
               <el-button 
                 :type="sortType === 'mostLiked' ? 'primary' : ''"
@@ -215,7 +215,7 @@ import {
   View, 
   Star 
 } from '@element-plus/icons-vue'
-import { getVideos, getPopularVideos, getLatestVideos } from '../api/video'
+import { getVideos, getPopularVideos, getLatestVideos, getMostLikedVideos,getVideosByDuration } from '../api/video'
 import { getTopVideoCategories } from '../api/videoCategory'
 import VideoSubmitForm from '../components/VideoSubmitForm.vue'
 
@@ -270,6 +270,10 @@ const loadVideoList = async () => {
       apiCall = () => getPopularVideos(pageSize.value)
     } else if (sortType.value === 'latest' && !selectedCategoryId.value && !searchKeyword.value) {
       apiCall = () => getLatestVideos(pageSize.value)
+    }else if (sortType.value === 'mostLiked' && !selectedCategoryId.value && !searchKeyword.value) {
+      apiCall = () => getMostLikedVideos(pageSize.value)
+    } else if (sortType.value === 'duration' && !selectedCategoryId.value && !searchKeyword.value) {
+      apiCall = () => getVideosByDuration(pageSize.value, 'desc')
     }
     
     const res = await apiCall(params)

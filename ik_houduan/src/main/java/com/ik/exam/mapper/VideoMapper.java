@@ -129,4 +129,35 @@ public interface VideoMapper extends BaseMapper<Video> {
      */
     @Update("UPDATE videos SET like_count = like_count - 1 WHERE id = #{videoId} AND like_count > 0")
     int decrementLikeCount(@Param("videoId") Long videoId);
+
+    /**
+     * 获取点赞最多的视频列表
+     * @param limit 限制数量
+     * @return 视频列表
+     */
+    @Select("SELECT v.*, vc.name as category_name " +
+            "FROM videos v " +
+            "LEFT JOIN video_categories vc ON v.category_id = vc.id " +
+            "WHERE v.status = 1 " +
+            "ORDER BY v.like_count DESC " +
+            "LIMIT #{limit}")
+    List<Video> getMostLikedVideos(@Param("limit") Integer limit);
+
+    /**
+     * 获取按时长排序的视频列表
+     * @param limit 限制数量
+     * @param order 排序方式，asc升序，desc降序
+     * @return 视频列表
+     */
+    @Select("<script>" +
+            "SELECT v.*, vc.name as category_name " +
+            "FROM videos v " +
+            "LEFT JOIN video_categories vc ON v.category_id = vc.id " +
+            "WHERE v.status = 1 " +
+            "ORDER BY v.duration " +
+            "<if test='order == \"asc\"'>ASC</if>" +
+            "<if test='order == \"desc\"'>DESC</if>" +
+            " LIMIT #{limit}" +
+            "</script>")
+    List<Video> getVideosByDuration(@Param("limit") Integer limit, @Param("order") String order);
 } 

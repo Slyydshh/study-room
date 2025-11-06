@@ -32,6 +32,8 @@ spring:
     ai:
         dashscope:
             api-key: ${DASHSCOPE_API_KEY}
+#            ${DASHSCOPE_API_KEY}
+#            sk-3810d37d3ddb4b79b8d2dc9485747389
 
             chat:
                 options:

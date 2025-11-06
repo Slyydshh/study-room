@@ -57,6 +57,29 @@ export function getLatestVideos(limit = 10) {
   })
 }
 
+ /**
+  * 获取按点赞量排序的视频列表
+  * 
+  */
+export const getMostLikedVideos = (limit) => {
+  return request({
+    url: '/api/videos/liked',
+    method: 'get',
+    params: { limit }
+  })
+}
+
+/**
+ *获取按时长排序的视频列表
+ */
+export const getVideosByDuration = (limit, order = 'desc') => {
+  return request({
+    url: '/api/videos/duration',
+    method: 'get',
+    params: { limit, order }
+  })
+}
+
 /**
  * 记录视频观看
  * @param {number} videoId - 视频ID

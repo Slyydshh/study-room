@@ -13,7 +13,7 @@
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
-        <img src="../assets/logo.png" alt="logo" class="logo-img" />
+        <img src="../assets/logo1.png" alt="logo" class="logo-img" />
         <span class="title">IK智能练习室 🎓</span>
       </div>
       <div class="nav-actions">
