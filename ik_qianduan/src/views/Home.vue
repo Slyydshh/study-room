@@ -1,5 +1,10 @@
 <template>
   <div class="home-page">
+    <!-- 花瓣飘落效果 -->
+    <div class="petal-container">
+      <div class="petal" v-for="i in 50" :key="i"></div>
+    </div>
+    
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
@@ -14,7 +19,7 @@
         </el-button>
         <el-dropdown v-else @command="handleUserCommand">
           <el-button>
-            {{ userInfo.username }}<el-icon class="el-icon--right"><arrow-down /></el-icon>
+            {{ userInfo.username }}<el-icon class="el-icon--right"><ArrowDown /></el-icon>
           </el-button>
           <template #dropdown>
             <el-dropdown-menu>
@@ -77,6 +82,7 @@
           </div>
         </template>
       </el-dialog>
+      
       <!-- 顶部横幅区域 -->
       <div class="hero-section">
         <!-- 轮播图区域 -->
@@ -143,22 +149,6 @@
             <h3>智能刷题</h3>
             <p>AI推荐题目，个性化练习，智能分析弱项</p>
           </div>
-          <!-- 移除企业真题卡片 -->
-          <!--
-          <div class="action-card" @click="goToInterviewQuestions">
-            <el-icon class="card-icon interview-icon"><ChatDotRound /></el-icon>
-            <h3>企业真题</h3>
-            <p>各大企业真实面试题，提前了解面试重点</p>
-          </div>
-          -->
-          <!-- 移除模拟面试卡片 -->
-          <!--
-          <div class="action-card" @click="goToMockInterview">
-            <el-icon class="card-icon mock-icon"><Microphone /></el-icon>
-            <h3>模拟面试</h3>
-            <p>AI模拟面试官，语音答题，智能评分反馈</p>
-          </div>
-          -->
           <div class="action-card" @click="goToRanking">
             <el-icon class="card-icon ranking-icon">
               <Trophy />
@@ -202,12 +192,7 @@
             <h4 class="question-title">{{ question.title }}</h4>
             <p class="question-category">{{ question.categoryName }}</p>
             <div class="question-stats">
-              <span><el-icon>
-                  <View />
-                </el-icon> {{ question.viewCount || 0 }}次查看</span>
-              <span><el-icon>
-                  <Check />
-                </el-icon> {{ question.correctRate || 0 }}%正确率</span>
+              <span class="view-count"><el-icon><View /></el-icon> {{ question.viewCount || 0 }}次查看</span>
             </div>
           </div>
         </div>
@@ -288,11 +273,11 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  Search, Document, Edit, Trophy, Bell, DataAnalysis, View, Check, User, Files, TrendCharts, VideoPlay, ChatDotRound, Microphone, ArrowDown
+  Search, Document, Edit, Trophy, Bell, DataAnalysis, View, Check, User, Files, TrendCharts, VideoPlay, ArrowDown
 } from '@element-plus/icons-vue'
 import request from '../utils/request'
 
@@ -300,10 +285,10 @@ const router = useRouter()
 
 // 用户信息
 const userInfo = ref(null)
-// 轮播图数据（示例数据）
+// 轮播图数据
 const bannerList = ref([])
 
-// 公告数据（示例数据）
+// 公告数据
 const noticeList = ref([])
 
 // 热门题目数据
@@ -323,14 +308,14 @@ const loginLoading = ref(false)
 const loginFormRef = ref()
 const loginForm = reactive({
   username: '',
-  password: '',
-  action: 'login' // login or register
+  password: ''
 })
 
 const loginRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   password: [{ required: true, message: '请输入密码', trigger: 'blur' }]
 }
+
 // 注册相关
 const registerDialogVisible = ref(false)
 const registerLoading = ref(false)
@@ -342,6 +327,7 @@ const registerForm = reactive({
   confirmPassword: '',
   role: ''
 })
+
 const registerRules = {
   username: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   realName: [{ required: true, message: '请输入真实姓名', trigger: 'blur' }],
@@ -363,8 +349,8 @@ const registerRules = {
     }
   ],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }]
-
 }
+
 // 检查本地存储中的用户信息
 const checkUserInfo = () => {
   const storedUserInfo = localStorage.getItem('userInfo')
@@ -372,6 +358,7 @@ const checkUserInfo = () => {
     userInfo.value = JSON.parse(storedUserInfo)
   }
 }
+
 // 显示登录对话框
 const showLoginDialog = () => {
   loginDialogVisible.value = true
@@ -400,7 +387,6 @@ const handleLogin = async () => {
           ElMessage.error(res.message || '登录失败')
         }
       } catch (error) {
-        // 捕获错误并提示用户
         if (error.response?.data?.message) {
           const msg = error.response.data.message
           if (msg.includes('账号已被封禁')) {
@@ -433,7 +419,7 @@ const handleRegister = async () => {
       try {
         const res = await request.post('/api/user/register', {
           username: registerForm.username,
-          realName: registerForm.realName,  // 添加真实姓名
+          realName: registerForm.realName,  
           password: registerForm.password,
           role: registerForm.role
         })
@@ -441,7 +427,6 @@ const handleRegister = async () => {
         if (res.code === 200) {
           ElMessage.success('注册成功，请登录')
           registerDialogVisible.value = false
-          // 重置表单
           registerForm.username = ''
           registerForm.realName = ''
           registerForm.password = ''
@@ -452,7 +437,6 @@ const handleRegister = async () => {
           ElMessage.error(res.message || '注册失败')
         }
       } catch (e) {
-        console.error('注册失败：', e)
         ElMessage.error('注册失败：' + (e.response?.data?.message || e.message))
       } finally {
         registerLoading.value = false
@@ -460,6 +444,7 @@ const handleRegister = async () => {
     }
   })
 }
+
 // 用户下拉菜单处理
 const handleUserCommand = (command) => {
   switch (command) {
@@ -482,9 +467,7 @@ const handleLogout = () => {
     localStorage.removeItem('userInfo')
     userInfo.value = null
     ElMessage.success('已退出登录')
-  }).catch(() => {
-    // 取消退出
-  })
+  }).catch(() => {})
 }
 
 // 管理员登录相关
@@ -509,10 +492,7 @@ const getBannerList = async () => {
   try {
     const res = await request.get('/api/banners/active')
     bannerList.value = res.data || []
-    console.log('轮播图数据加载完成')
   } catch (error) {
-    console.error('获取轮播图数据失败：', error)
-    // 如果API失败，使用示例数据
     bannerList.value = [
       {
         id: 1,
@@ -547,10 +527,7 @@ const getNoticeList = async () => {
   try {
     const res = await request.get('/api/notices/latest', { params: { limit: 5 } })
     noticeList.value = res.data || []
-    console.log('公告数据加载完成')
   } catch (error) {
-    console.error('获取公告数据失败：', error)
-    // 如果API失败，使用示例数据
     noticeList.value = [
       {
         id: 1,
@@ -593,7 +570,6 @@ const getPopularQuestions = async () => {
 // 获取统计数据
 const getStats = async () => {
   try {
-    // 调用后台API获取真实统计数据  // 从数据库获取真实数据
     const res = await request.get('/api/stats/overview')
     if (res.code === 200) {
       stats.value = {
@@ -602,10 +578,7 @@ const getStats = async () => {
         examCount: res.data.examCount || 0,
         todayExamCount: res.data.todayExamCount || 0
       }
-      console.log('统计数据获取成功：', stats.value)
     } else {
-      console.error('获取统计数据失败：', res.message)
-      // 使用默认值  // 接口失败时的备用数据
       stats.value = {
         questionCount: 0,
         userCount: 0,
@@ -614,8 +587,6 @@ const getStats = async () => {
       }
     }
   } catch (error) {
-    console.error('获取统计数据失败：', error)
-    // 接口调用失败时使用默认值  // 网络错误时的备用数据
     stats.value = {
       questionCount: 0,
       userCount: 0,
@@ -737,14 +708,6 @@ const goToVideos = () => {
   router.push('/videos')
 }
 
-const goToInterviewQuestions = () => {
-  router.push('/interview-questions')
-}
-
-const goToMockInterview = () => {
-  router.push('/mock-interview')
-}
-
 // 管理员登录弹窗
 const showAdminLogin = () => {
   adminLoginVisible.value = true
@@ -765,7 +728,6 @@ const handleAdminLogin = async () => {
         adminLoginForm.password = ''
         router.push('/admin')
       } catch (e) {
-        // 错误提示由axios拦截器处理
       } finally {
         adminLoginLoading.value = false
       }
@@ -781,30 +743,142 @@ onMounted(() => {
   getPopularQuestions()
   getStats()
 })
+
+// 组件卸载前清理
+onBeforeUnmount(() => {})
 </script>
 
 <style scoped>
+/* 整体风格调整为樱花粉主题 */
 .home-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-  /* 小清新渐变：薄荷绿到淡粉色 */
+  background: linear-gradient(135deg, #fadadd 0%, #f5c6d6 100%);
+  color: #333;
+  position: relative;
+  overflow-x: hidden;
 }
 
-.dialog-footer {
-  display: flex;
-  justify-content: space-between;
+/* 添加花瓣飘落动画效果 */
+.petal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
 }
+
+.petal {
+  position: absolute;
+  top: -20px;
+  background: linear-gradient(135deg, #f8a5c2, #f78fb3);
+  border-radius: 50% 50% 20% 80%;
+  opacity: 0.7;
+  animation: falling linear infinite;
+  box-shadow: 0 0 5px rgba(248, 165, 194, 0.5);
+}
+
+@keyframes falling {
+  to {
+    transform: translateY(105vh) rotate(360deg);
+  }
+}
+
+/* 设置花瓣大小和动画参数 */
+.petal:nth-child(odd) {
+  width: 12px;
+  height: 8px;
+  animation-duration: 8s;
+  animation-delay: 0s;
+}
+
+.petal:nth-child(even) {
+  width: 10px;
+  height: 6px;
+  animation-duration: 12s;
+  animation-delay: 2s;
+}
+
+.petal:nth-child(3n) {
+  width: 8px;
+  height: 5px;
+  animation-duration: 10s;
+  animation-delay: 1s;
+}
+
+.petal:nth-child(5n) {
+  width: 14px;
+  height: 9px;
+  animation-duration: 15s;
+  animation-delay: 0.5s;
+}
+
+/* 随机分布花瓣 */
+.petal:nth-child(1) { left: 5%; }
+.petal:nth-child(2) { left: 15%; }
+.petal:nth-child(3) { left: 25%; }
+.petal:nth-child(4) { left: 35%; }
+.petal:nth-child(5) { left: 45%; }
+.petal:nth-child(6) { left: 55%; }
+.petal:nth-child(7) { left: 65%; }
+.petal:nth-child(8) { left: 75%; }
+.petal:nth-child(9) { left: 85%; }
+.petal:nth-child(10) { left: 95%; }
+
+.petal:nth-child(11) { left: 2%; animation-delay: 1s; }
+.petal:nth-child(12) { left: 12%; animation-delay: 2s; }
+.petal:nth-child(13) { left: 22%; animation-delay: 3s; }
+.petal:nth-child(14) { left: 32%; animation-delay: 4s; }
+.petal:nth-child(15) { left: 42%; animation-delay: 5s; }
+.petal:nth-child(16) { left: 52%; animation-delay: 6s; }
+.petal:nth-child(17) { left: 62%; animation-delay: 7s; }
+.petal:nth-child(18) { left: 72%; animation-delay: 8s; }
+.petal:nth-child(19) { left: 82%; animation-delay: 9s; }
+.petal:nth-child(20) { left: 92%; animation-delay: 10s; }
+
+.petal:nth-child(21) { left: 7%; animation-delay: 0.5s; }
+.petal:nth-child(22) { left: 17%; animation-delay: 1.5s; }
+.petal:nth-child(23) { left: 27%; animation-delay: 2.5s; }
+.petal:nth-child(24) { left: 37%; animation-delay: 3.5s; }
+.petal:nth-child(25) { left: 47%; animation-delay: 4.5s; }
+.petal:nth-child(26) { left: 57%; animation-delay: 5.5s; }
+.petal:nth-child(27) { left: 67%; animation-delay: 6.5s; }
+.petal:nth-child(28) { left: 77%; animation-delay: 7.5s; }
+.petal:nth-child(29) { left: 87%; animation-delay: 8.5s; }
+.petal:nth-child(30) { left: 97%; animation-delay: 9.5s; }
+
+.petal:nth-child(31) { left: 3%; animation-delay: 2s; }
+.petal:nth-child(32) { left: 13%; animation-delay: 4s; }
+.petal:nth-child(33) { left: 23%; animation-delay: 6s; }
+.petal:nth-child(34) { left: 33%; animation-delay: 8s; }
+.petal:nth-child(35) { left: 43%; animation-delay: 10s; }
+.petal:nth-child(36) { left: 53%; animation-delay: 12s; }
+.petal:nth-child(37) { left: 63%; animation-delay: 14s; }
+.petal:nth-child(38) { left: 73%; animation-delay: 16s; }
+.petal:nth-child(39) { left: 83%; animation-delay: 18s; }
+.petal:nth-child(40) { left: 93%; animation-delay: 20s; }
+
+.petal:nth-child(41) { left: 8%; animation-delay: 1.2s; }
+.petal:nth-child(42) { left: 18%; animation-delay: 2.4s; }
+.petal:nth-child(43) { left: 28%; animation-delay: 3.6s; }
+.petal:nth-child(44) { left: 38%; animation-delay: 4.8s; }
+.petal:nth-child(45) { left: 48%; animation-delay: 6s; }
+.petal:nth-child(46) { left: 58%; animation-delay: 7.2s; }
+.petal:nth-child(47) { left: 68%; animation-delay: 8.4s; }
+.petal:nth-child(48) { left: 78%; animation-delay: 9.6s; }
+.petal:nth-child(49) { left: 88%; animation-delay: 10.8s; }
+.petal:nth-child(50) { left: 98%; animation-delay: 12s; }
 
 /* 导航栏样式 */
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深导航栏背景色 */
   padding: 0 40px;
   height: 64px;
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(245, 107, 156, 0.4);
   position: sticky;
   top: 0;
   z-index: 100;
@@ -824,10 +898,8 @@ onMounted(() => {
 .title {
   font-size: 1.5rem;
   font-weight: bold;
-  background: linear-gradient(45deg, #667eea, #764ba2);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
 }
 
 .nav-actions {
@@ -836,117 +908,81 @@ onMounted(() => {
   gap: 16px;
 }
 
+.nav-actions .el-button {
+  color: #fff;
+  border-color: #fff;
+  background-color: transparent;
+}
+
+.nav-actions .el-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-actions .el-button--primary {
+  background-color: #ff6b9c;
+  border-color: #ff6b9c;
+  box-shadow: 0 2px 6px rgba(255, 107, 156, 0.4);
+}
+
+.nav-actions .el-button--primary:hover {
+  background-color: #ff4d80;
+  border-color: #ff4d80;
+}
+
 /* 主容器 */
 .main-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 40px 20px;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
 }
 
 /* 顶部横幅区域 */
 .hero-section {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 30px;
-  margin-bottom: 60px;
+  gap: 20px;
+  margin-bottom: 40px;
 }
 
 /* 轮播图区域 */
-.carousel-section {
-  /* 移除背景色、阴影、边框，保证图片无遮挡 */
-  background: none;
-  border-radius: 16px;
+.carousel-section .el-carousel {
+  border-radius: 8px;
   overflow: hidden;
-  box-shadow: none;
-  border: none;
-}
-
-.banner-item {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  cursor: pointer;
-  overflow: hidden;
-  transition: transform 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 107, 156, 0.2);
 }
 
 .banner-img {
   width: 100%;
-  height: 100%;
+  height: 280px;
   object-fit: cover;
-  display: block;
-}
-
-.banner-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  /* 极浅黑色半透明蒙层，图片主体非常清晰 */
-  background: rgba(0, 0, 0, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.banner-content {
-  text-align: center;
-  color: white;
-  padding: 24px;
-  /* 适当减少内边距 */
-}
-
-.banner-title {
-  font-size: 2rem;
-  /* 适当减小标题字体 */
-  font-weight: bold;
-  margin-bottom: 14px;
-  /* 主标题底色极淡，图片更清晰 */
-  background: rgba(0, 0, 0, 0.12);
-  border-radius: 10px;
-  padding: 6px 24px;
-  display: inline-block;
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.7), 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.banner-desc {
-  font-size: 1.1rem;
-  /* 适当减小描述字体 */
-  margin-bottom: 20px;
-  opacity: 0.95;
-  line-height: 1.6;
-  /* 副标题底色极淡，图片更清晰 */
-  background: rgba(0, 0, 0, 0.06);
-  border-radius: 8px;
-  padding: 4px 16px;
-  display: inline-block;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 /* 公告区域 */
 .notice-section {
-  background: white;
-  border-radius: 16px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 15px rgba(255, 107, 156, 0.2);
   overflow: hidden;
+  border: 1px solid #fbc6d9;
 }
 
 .notice-header {
   display: flex;
   align-items: center;
-  padding: 20px 24px;
-  background: linear-gradient(45deg, #ff6b6b, #ffa500);
-  color: white;
+  padding: 16px 20px;
+  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深公告标题背景色 */
+  color: #fff;
 }
 
 .notice-icon {
-  font-size: 20px;
+  font-size: 18px;
   margin-right: 8px;
 }
 
 .notice-title {
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: bold;
 }
 
@@ -956,15 +992,15 @@ onMounted(() => {
 
 .notice-item {
   display: flex;
-  padding: 20px 24px;
+  padding: 16px 20px;
   cursor: pointer;
   transition: background-color 0.3s ease;
   height: 100%;
-  align-items: center;
+  align-items: flex-start;
 }
 
 .notice-item:hover {
-  background-color: #f8f9fa;
+  background-color: #fffaf0;
 }
 
 .notice-date {
@@ -972,24 +1008,25 @@ onMounted(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(45deg, #667eea, #764ba2);
+  width: 50px;
+  height: 50px;
+  background: linear-gradient(to bottom, #ff6b9c, #ff4d80);
   color: white;
-  border-radius: 12px;
-  margin-right: 16px;
+  border-radius: 8px;
+  margin-right: 12px;
   flex-shrink: 0;
+  margin-top: 4px;
 }
 
 .date-day {
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   font-weight: bold;
   line-height: 1;
 }
 
 .date-month {
-  font-size: 0.75rem;
-  opacity: 0.8;
+  font-size: 0.7rem;
+  opacity: 0.9;
 }
 
 .notice-content {
@@ -998,9 +1035,9 @@ onMounted(() => {
 }
 
 .notice-item-title {
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 600;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   color: #333;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1008,9 +1045,9 @@ onMounted(() => {
 }
 
 .notice-item-desc {
-  font-size: 0.875rem;
+  font-size: 0.8rem;
   color: #666;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
@@ -1022,224 +1059,235 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-size: 0.7rem;
 }
 
 .notice-time {
-  font-size: 0.75rem;
   color: #999;
 }
 
 /* 快捷功能区域 */
 .quick-actions {
-  margin-bottom: 60px;
+  margin-bottom: 40px;
 }
 
 .section-title {
-  font-size: 2rem;
+  font-size: 1.5rem;
   font-weight: bold;
-  color: white;
-  text-align: center;
-  margin-bottom: 40px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  color: #ff4d80;
+  margin-bottom: 30px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f8a5c2;
 }
 
 .action-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
 }
 
 .action-card {
-  background: white;
-  border-radius: 16px;
-  padding: 32px 24px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
   text-align: center;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 10px rgba(255, 107, 156, 0.15);
   cursor: pointer;
   transition: all 0.3s ease;
+  border: 1px solid #fbc6d9;
+  position: relative;
+  overflow: hidden;
+}
+
+.action-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深卡片顶部装饰色 */
 }
 
 .action-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(255, 107, 156, 0.3);
+  border-color: #ff6b9c;
 }
 
 .card-icon {
-  font-size: 3rem;
-  margin-bottom: 16px;
-}
-
-.exam-icon {
-  color: #667eea;
-}
-
-.practice-icon {
-  color: #ff6b6b;
-}
-
-.ranking-icon {
-  color: #ffa500;
-}
-
-.analysis-icon {
-  color: #51cf66;
-}
-
-.video-icon {
-  color: #ffa500;
-}
-
-.interview-icon {
-  color: #ff6b6b;
-}
-
-.mock-icon {
-  color: #ffa500;
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+  color: #ff6b9c;
 }
 
 .action-card h3 {
-  font-size: 1.25rem;
+  font-size: 1.1rem;
   font-weight: bold;
-  margin-bottom: 12px;
-  color: #333;
+  margin-bottom: 8px;
+  color: #ff4d80;
 }
 
 .action-card p {
   color: #666;
-  line-height: 1.6;
+  line-height: 1.5;
+  font-size: 0.9rem;
 }
 
 /* 热门题目区域 */
 .popular-section {
-  margin-bottom: 60px;
+  margin-bottom: 40px;
 }
 
 .section-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .popular-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
 }
 
 .popular-card {
-  background: white;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  background: #fff;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 3px 8px rgba(255, 107, 156, 0.1);
   transition: all 0.3s ease;
+  border: 1px solid #fbc6d9;
+  position: relative; /* 作为定位父容器 */
+  min-height: 130px; /* 确保有足够高度容纳内容 */
 }
 
 .popular-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 15px rgba(255, 107, 156, 0.2);
+  border-color: #ff6b9c;
 }
 
 .question-type {
   display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
 }
 
 .question-title {
-  font-size: 1rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: #333;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   overflow: hidden;
   text-overflow: ellipsis;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 2; /* 最多显示2行 */
   -webkit-box-orient: vertical;
+  padding-right: 80px; /* 预留查看次数的空间 */
 }
 
 .question-category {
-  font-size: 0.875rem;
-  color: #666;
-  margin-bottom: 12px;
+  font-size: 0.8rem;
+  color: #ff6b9c;
+  margin-bottom: 30px; /* 增加底部距离，避免被查看次数覆盖 */
+  font-weight: 500;
 }
 
 .question-stats {
-  display: flex;
-  justify-content: space-between;
+  position: absolute; /* 固定定位 */
+  bottom: 16px; /* 距离底部16px */
+  right: 16px; /* 距离右侧16px */
   font-size: 0.75rem;
   color: #999;
 }
 
-.question-stats span {
+.view-count {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 /* 统计数据区域 */
 .stats-section {
-  margin-bottom: 40px;
+  margin-bottom: 30px;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
 }
 
 .stat-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  padding: 32px 24px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px;
   text-align: center;
-  color: white;
+  box-shadow: 0 4px 10px rgba(255, 107, 156, 0.15);
+  border: 1px solid #fbc6d9;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(to right, #f78fb3, #f56b9c); /* 进一步加深统计卡片顶部装饰色 */
 }
 
 .stat-card:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: translateY(-4px);
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(255, 107, 156, 0.3);
+  border-color: #ff6b9c;
 }
 
 .stat-icon {
-  font-size: 2.5rem;
-  margin-bottom: 16px;
-  opacity: 0.8;
+  font-size: 2rem;
+  margin-bottom: 12px;
+  color: #ff6b9c;
 }
 
 .stat-number {
-  font-size: 2.5rem;
+  font-size: 2rem;
   font-weight: bold;
-  margin-bottom: 8px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  margin-bottom: 6px;
+  color: #ff4d80;
 }
 
 .stat-label {
-  font-size: 1rem;
-  opacity: 0.9;
+  font-size: 0.9rem;
+  color: #666;
 }
 
 /* 公告详情对话框 */
-.notice-detail-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #eee;
+.el-dialog {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(255, 107, 156, 0.3);
 }
 
-.notice-detail-time {
-  color: #999;
-  font-size: 0.875rem;
+.el-dialog__header {
+  background: linear-gradient(to right, #fcd1df, #f7a5c2); /* 进一步加深对话框头部背景色 */
+  padding: 15px 20px;
+  border-bottom: 1px solid #fbc6d9;
 }
 
-.notice-detail-content {
-  line-height: 1.8;
-  color: #333;
+.el-dialog__title {
+  color: #ff4d80;
+  font-weight: bold;
+}
+
+/* 按钮样式 */
+.el-button {
+  border-radius: 20px;
 }
 
 /* 响应式设计 */
@@ -1252,48 +1300,37 @@ onMounted(() => {
     gap: 8px;
   }
 
+  .nav-actions .el-button {
+    padding: 6px 12px;
+  }
+
   .nav-actions .el-button span {
     display: none;
   }
 
   .main-container {
-    padding: 20px 16px;
+    padding: 16px;
   }
 
   .hero-section {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 16px;
   }
 
   .carousel-section .el-carousel {
-    height: 280px !important;
-    /* 移动端轮播图高度和桌面端保持一致 */
-  }
-
-  .banner-item {
-    height: 100% !important;
+    height: 200px !important;
   }
 
   .banner-img {
-    height: 100% !important;
-  }
-
-  .banner-title {
-    font-size: 1.4rem;
-    /* 移动端调整标题字体 */
-  }
-
-  .banner-desc {
-    font-size: 0.95rem;
-    /* 移动端调整描述字体 */
+    height: 200px !important;
   }
 
   .section-title {
-    font-size: 1.5rem;
+    font-size: 1.2rem;
   }
 
   .action-cards {
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   }
 
   .popular-grid {
@@ -1311,51 +1348,10 @@ onMounted(() => {
   }
 
   .action-card {
-    padding: 24px 16px;
+    padding: 18px;
   }
-}
-
-.banner-text-content {
-  /* 一行紧凑显示，居中对齐 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 14px;
-  margin-bottom: 8px;
-}
-
-.banner-text-content .banner-title,
-.banner-text-content .banner-desc {
-  background: none;
-  /* 去除底色 */
-  color: #222;
-  font-size: 1.1rem;
-  font-weight: 500;
-  margin: 0;
-  padding: 0;
-  display: inline;
-  text-shadow: none;
-}
-
-.banner-text-content .banner-title {
-  font-weight: bold;
-  font-size: 1.25rem;
-  margin-right: 8px;
-}
-
-.banner-text-content .banner-desc {
-  background: none;
-  /* 去除底色 */
-  color: #444;
-  font-size: 1.1rem;
-  margin: 0;
-  display: inline;
-}
-
-.banner-text-content .el-button {
-  margin-left: 12px;
-  padding: 4px 18px;
-  font-size: 1rem;
-}
-</style>
+  
+  .petal:nth-child(n+20) {
+    display: none;
+  }
+}</style>

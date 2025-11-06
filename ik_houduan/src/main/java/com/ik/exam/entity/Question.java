@@ -88,4 +88,10 @@ public class Question extends BaseEntity {
     @Schema(description = "题目所属分类信息")
     @TableField(exist = false)
     private Category category;
+
+    //查看次数，从Redis中获取
+    @Schema(description = "题目查看次数",
+            example = "156")
+    @TableField(exist = false)  // 标记为非数据库字段，从Redis中动态获取
+    private Integer viewCount;
 } 
