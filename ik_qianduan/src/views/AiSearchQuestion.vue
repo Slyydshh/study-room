@@ -18,7 +18,7 @@
                             <el-icon>
                                 <ArrowLeft />
                             </el-icon>
-                            返回上一页
+                            <span class="back-text">返回上一页</span>
                         </el-button>
                         <el-tabs v-model="activeTab" class="search-tabs" @tab-change="handleTabChange">
                             <el-tab-pane label="📷 拍照搜题" name="image"></el-tab-pane>
@@ -42,7 +42,7 @@
                             </div>
                             <template #tip>
                                 <div class="el-upload__tip">
-                                    支持 jpg/png/jpeg/gif/bmp/webp 格式，建议清晰度较高的图片
+                                    支持 jpg/png/jpeg/bmp/webp 格式，建议清晰度较高的图片
                                 </div>
                             </template>
                         </el-upload>
@@ -54,11 +54,11 @@
                             :preview-src-list="[previewImage]" />
                     </div>
 
-                    <div class="question-input-section">
+                    <!-- <div class="question-input-section">
                         <div class="input-label">💭 相关问题（可选）</div>
                         <el-input v-model="imageQuestion" type="textarea" :rows="3" placeholder="请输入相关问题（例如：这道题怎么解？）"
                             class="question-input" />
-                    </div>
+                    </div> -->
 
                     <div class="action-buttons">
                         <el-button type="primary" @click="submitImageSearch" :loading="searching"
@@ -709,11 +709,16 @@
         color: #333;
         white-space: pre-wrap;
         padding: 25px;
+
+
     }
 
     .result-html {
         padding: 0;
         background: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
     }
 
     .streaming-indicator {
@@ -900,6 +905,11 @@
         .text-question-input :deep(.el-textarea__inner) {
             padding: 12px;
         }
+
+        .back-text {
+            display: none;
+        }
+
     }
 
     .search-tabs :deep(.el-tabs__item.is-active) {

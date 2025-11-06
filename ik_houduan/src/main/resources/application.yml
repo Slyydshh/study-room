@@ -39,14 +39,26 @@ spring:
                 options:
                     model: qwen-vl-max-latest
                     multi-model: true
+            embedding:
+                options:
+                    model: text-embedding-v3
+
+        vectorstore:
+            redis:
+                initialize-schema: true  # 需不需要初始化脚本
+                index-name: hsl-index    # 索引名称
+                prefix: hsl-prefix       # 索引前缀
+
+
 
 
     #配置redis
     data:
         redis:
-          host: 192.168.120.101
-          port: 6379
-          password: redis123
+            host: 192.168.120.101
+            port: 6379
+            password: redis123
+#            host: localhost
 
     #配置rabbitmq
     rabbitmq:
@@ -71,9 +83,9 @@ aliyun:
         bucket-name: studyroombyhsl
 
 kimi:
-  api:
-    base-url: https://api.moonshot.cn/v1/chat/completions
-    api-key: sk-nC4EVHd1Uq9dWmgLpdQCjoAjnyy3dqH2qP0ubix6y6WqzBSr
-    model: moonshot-v1-32k
-    temperature: 0.3
-    max-tokens: 4096
+    api:
+        base-url: https://api.moonshot.cn/v1/chat/completions
+        api-key: sk-nC4EVHd1Uq9dWmgLpdQCjoAjnyy3dqH2qP0ubix6y6WqzBSr
+        model: moonshot-v1-32k
+        temperature: 0.3
+        max-tokens: 4096

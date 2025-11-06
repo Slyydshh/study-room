@@ -6,6 +6,7 @@ import com.alibaba.cloud.ai.dashscope.chat.DashScopeChatOptions;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.api.StreamAdvisor;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.DependsOn;
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.ResourceLoader;
 
 @Configuration
 @RequiredArgsConstructor
@@ -20,8 +22,9 @@ public class SAAConfig {
 
     @Value("${spring.ai.dashscope.api-key}")
     private String apiKey;
-    @Value("classpath:/prompttemplate/template.txt")
-    private Resource template;
+
+    // @Value("classpath:/prompttemplate/template.txt")
+    // private Resource template;
 
     // private final String QWEN_VL_OCR = "qwen-vl-ocr";
     private final String QWEN_PLUS = "qwen-plus";
@@ -33,14 +36,8 @@ public class SAAConfig {
     // @Qualifier("qwenVlMaxModel")
     // private final ChatModel chatModel;
 
+    private final ResourceLoader resourceLoader;
 
-    // @Bean
-    // public ChatClient chatClient() {
-    //     return ChatClient.builder(chatModel)
-    //             // 定义助手的默认行为和风格
-    //             .defaultSystem(template)
-    //             .build();
-    // }
 
 
     @Bean
@@ -49,6 +46,22 @@ public class SAAConfig {
                 .apiKey(apiKey)
                 .build();
     }
+
+
+    /**
+     * 加载系统提示模板
+     */
+    @Bean
+    @DependsOn("dashScopeApi")
+    public Resource templateResource() {
+        return resourceLoader.getResource("classpath:/prompttemplate/template.txt");
+    }
+
+    // ✅ 关键：创建持久化的StreamAdvisor
+    // @Bean
+    // public StreamAdvisor persistentStreamAdvisor() {
+    //     return new StreamAdvisor();
+    // }
 
 
     @Bean("qwenVlMaxModel")
@@ -61,6 +74,7 @@ public class SAAConfig {
                         .withEnableSearch( true)
                         .withEnableThinking(false)
                         .withTemperature(0.5) // 多模态模型，平衡精度和创意
+                        // .withMaxToken(2000)
                         .build())
                 .build();
     }
@@ -77,46 +91,34 @@ public class SAAConfig {
                         .withEnableSearch( true)
                         .withEnableThinking(false)
                         .withTemperature(0.5) // 适中的创造性
+                        // .withMaxToken(1500)
                         .build())
                 .build();
     }
 
 
 
-    /**
-     * 多模态模型配置
-     */
-    // @Bean(name = "ocrModel")
-    // public ChatModel ocrModel(DashScopeApi dashScopeApi) {
-    //     return DashScopeChatModel.builder()
-    //             .dashScopeApi(dashScopeApi)
-    //             .defaultOptions(DashScopeChatOptions.builder()
-    //                     .withModel(QWEN_VL_OCR)  // 使用专门的OCR模型
-    //                     .build())
-    //             .build();
-    // }
-
-    // @Bean(name = "ocrClient")
-    // public ChatClient ocrClient(@Qualifier("ocrModel") ChatModel chatModel) {
-    //     return ChatClient.builder(chatModel)
-    //             // 移除 defaultSystem，让模型更专注于图像识别
-    //             .build();
-    // }
 
     /**
      * 问题解答客户端
      */
     @Bean(name = "problemSolvingClient")
-    public ChatClient problemSolvingClient(@Qualifier("qwenPlusModel") ChatModel chatModel) {
+    @DependsOn({"qwenVlMaxModel", "templateResource"})
+    public ChatClient problemSolvingClient(@Qualifier("qwenPlusModel") ChatModel chatModel,
+                                           @Qualifier("templateResource") Resource template) {
         return ChatClient.builder(chatModel)
                 .defaultSystem(template)
+                .defaultAdvisors()
                 .build();
     }
 
     @Bean("multimodalChatClient")
-    public ChatClient multimodalChatClient(@Qualifier("qwenVlMaxModel") ChatModel chatModel) {
+    @DependsOn({"qwenVlMaxModel", "templateResource"})
+    public ChatClient multimodalChatClient(@Qualifier("qwenVlMaxModel") ChatModel chatModel,
+                                           @Qualifier("templateResource") Resource template) {
         return ChatClient.builder(chatModel)
                 .defaultSystem(template)
+                // .defaultAdvisors()
                 .build();
     }
 }

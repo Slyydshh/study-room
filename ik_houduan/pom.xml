@@ -26,7 +26,7 @@
         <aliyun.sdk.oss>3.17.4</aliyun.sdk.oss>
         <jjwt.version>0.11.5</jjwt.version>
         <spring-ai.version>1.0.3</spring-ai.version>
-        <spring-ai-alibaba-bom>1.0.0.3</spring-ai-alibaba-bom>
+        <spring-ai-alibaba-bom>1.0.0.4</spring-ai-alibaba-bom>
     </properties>
 
     <dependencies>
@@ -194,11 +194,13 @@
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
         </dependency>
+
         <!--RabbitMQ依赖-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
+
         <!-- 引入阿里云的模型服务 -->
         <dependency>
             <groupId>com.alibaba.cloud.ai</groupId>
@@ -216,6 +218,17 @@
             <groupId>com.alibaba</groupId>
             <artifactId>dashscope-sdk-java</artifactId>
             <version>2.21.15</version>
+        </dependency>
+
+        <!-- 添加redis向量数据库依赖 -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-starter-vector-store-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.alibaba.cloud.ai</groupId>
+            <artifactId>spring-ai-alibaba-starter-memory-redis</artifactId>
         </dependency>
 
 
@@ -268,15 +281,15 @@
     </build>
     <dependencyManagement>
         <dependencies>
-<!--             引入spring-ai的模型服务-->
-                        <dependency>
-                            <groupId>org.springframework.ai</groupId>
-                            <artifactId>spring-ai-bom</artifactId>
-                            <version>${spring-ai.version}</version>
-                            <type>pom</type>
-                            <scope>import</scope>
-                        </dependency>
-<!--             引入阿里云的模型服务-->
+            <!--             引入spring-ai的模型服务-->
+            <dependency>
+                <groupId>org.springframework.ai</groupId>
+                <artifactId>spring-ai-bom</artifactId>
+                <version>${spring-ai.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <!--             引入阿里云的模型服务-->
             <dependency>
                 <groupId>com.alibaba.cloud.ai</groupId>
                 <artifactId>spring-ai-alibaba-bom</artifactId>
