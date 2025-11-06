@@ -376,7 +376,7 @@ onMounted(() => {
 
 <style scoped>
 .exam-ranking-wrapper {
-  background: #f8f9fa;
+  background: linear-gradient(135deg, #f5d4d9, #ffc3a0);
   min-height: 100vh;
   padding: 20px;
 }
@@ -390,9 +390,9 @@ onMounted(() => {
 .page-header {
   text-align: center;
   margin-bottom: 30px;
-  color: #333;
+  color: #6b4a5a;
   padding: 20px 0;
-  background: white;
+  background: linear-gradient(135deg, #ffb6c1, #ff6b9c);
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   position: relative;
@@ -403,7 +403,7 @@ onMounted(() => {
   font-size: 2.5rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: #333;
+  color: #6b4a5a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -425,7 +425,7 @@ onMounted(() => {
 
 .subtitle {
   font-size: 1.1rem;
-  color: #666;
+  color: #6b4a5a;
   margin: 0 0 15px;
 }
 
@@ -467,11 +467,11 @@ onMounted(() => {
   border-radius: 12px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   border: none;
-  background: white;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .filter-card :deep(.el-card__header) {
-  background: linear-gradient(to right, #f8f9fa, #ffffff);
+  background: linear-gradient(to right, #ffafbd, #ffc3a0);
   border-bottom: 1px solid #e9ecef;
   padding: 20px;
   border-radius: 12px 12px 0 0 !important;
@@ -479,7 +479,7 @@ onMounted(() => {
 
 .filter-header h3 {
   margin: 0;
-  color: #333;
+  color: #6b4a5a;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -510,7 +510,7 @@ onMounted(() => {
 
 .filter-label {
   font-weight: 500;
-  color: #555;
+  color: #6b4a5a;
   font-size: 0.95rem;
 }
 
@@ -523,17 +523,18 @@ onMounted(() => {
 }
 
 .refresh-btn {
-  height: 42px;
+  height: 30px;
   padding: 0 24px;
   font-weight: 500;
-  background: linear-gradient(135deg, #409eff, #3ca0ff);
+  background: linear-gradient(135deg, #ffa2c1, #fde1e5);
   border: none;
+  color: #6b4a5a;
 }
 
 .refresh-btn:hover {
-  background: linear-gradient(135deg, #33a1ff, #2b86e0);
+  background: linear-gradient(135deg, #fde1e5, #ffa2c1);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+  box-shadow: 0 4px 12px rgba(255, 107, 156, 0.3);
   transition: all 0.3s ease;
 }
 
@@ -546,11 +547,11 @@ onMounted(() => {
 
 /* 冠军卡片 */
 .champion-card {
-  background: linear-gradient(135deg, #fff9e6, #fff5cc);
+  background: linear-gradient(135deg, #fff9e6, #ffc3a0);
   border-radius: 8px;
   padding: 20px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #ffe6b3;
+  border: 1px solid #ffb6c1;
   flex: 1;
   min-width: 250px;
   position: relative;
@@ -561,8 +562,8 @@ onMounted(() => {
   position: absolute;
   top: 10px;
   right: -30px;
-  background: #ffd700;
-  color: #8b6914;
+  background: #ff6b9c;
+  color: #fff;
   padding: 4px 30px;
   font-size: 0.8rem;
   font-weight: bold;
@@ -583,14 +584,14 @@ onMounted(() => {
 }
 
 .avatar {
-  background: linear-gradient(135deg, #ffb347, #ffcc33);
+  background: linear-gradient(135deg, #ffafbd, #ff6b9c);
   font-size: 1.2rem;
   font-weight: bold;
-  color: #8b6914;
+  color: #fff;
   width: 48px;
   height: 48px;
   line-height: 48px;
-  border: 2px solid #ffd700;
+  border: 2px solid #fff;
 }
 
 .cute-crown {
@@ -611,25 +612,25 @@ onMounted(() => {
 .champion-name {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #8b6914;
+  color: #6b4a5a;
 }
 
 .champion-score {
   font-size: 1.5rem;
   font-weight: 800;
-  color: #b8860b;
+  color: #ff6b9c;
 }
 
 .champion-paper {
   font-size: 0.9rem;
-  color: #b8860b;
+  color: #6b4a5a;
   font-weight: 500;
 }
 
 .cute-motivation {
   text-align: center;
   font-size: 0.9rem;
-  color: #8b6914;
+  color: #6b4a5a;
   background: rgba(255, 255, 255, 0.7);
   padding: 8px;
   border-radius: 6px;
@@ -655,12 +656,13 @@ onMounted(() => {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   min-width: 300px;
   border: none;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .stats-header {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #333;
+  color: #6b4a5a;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -678,14 +680,14 @@ onMounted(() => {
   gap: 15px;
   padding: 15px;
   border-radius: 8px;
-  background: #f8f9fa;
-  border: 1px solid #e9ecef;
+  background: #fff9f9;
+  border: 1px solid #ffb6c1;
   transition: all 0.3s ease;
 }
 
 .stat-item:hover {
   transform: translateY(-3px);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(255, 107, 156, 0.2);
   background: #fff;
 }
 
@@ -701,7 +703,7 @@ onMounted(() => {
 }
 
 .stat-icon.primary {
-  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  background: linear-gradient(135deg, #ffafbd, #ff6b9c);
   color: white;
 }
 
@@ -711,12 +713,12 @@ onMounted(() => {
 }
 
 .stat-icon.warning {
-  background: linear-gradient(135deg, #ff6b6b, #ffa500);
+  background: linear-gradient(135deg, #ffb6c1, #ff6b9c);
   color: white;
 }
 
 .stat-icon.danger {
-  background: linear-gradient(135deg, #f56565, #e53e3e);
+  background: linear-gradient(135deg, #f56565, #ff6b9c);
   color: white;
 }
 
@@ -729,12 +731,12 @@ onMounted(() => {
 .stat-value {
   font-size: 1.8rem;
   font-weight: 700;
-  color: #333;
+  color: #6b4a5a;
 }
 
 .stat-label {
   font-size: 0.9rem;
-  color: #666;
+  color: #6b4a5a;
   margin-top: 5px;
 }
 
@@ -744,12 +746,13 @@ onMounted(() => {
   border-radius: 8px;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
   border: none;
+  background: rgba(255, 255, 255, 0.85);
 }
 
 .ranking-header {
   font-size: 1.2rem;
   font-weight: 600;
-  color: #333;
+  color: #6b4a5a;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -760,7 +763,7 @@ onMounted(() => {
 }
 
 .ranking-table :deep(.el-table__row:hover) {
-  background-color: #f5f7fa;
+  background-color: #fff9f9;
 }
 
 .rank-cell {
@@ -769,17 +772,17 @@ onMounted(() => {
 }
 
 .rank-first {
-  color: #ff6b6b;
+  color: #ff6b9c;
   font-weight: bold;
 }
 
 .rank-second {
-  color: #667eea;
+  color: #ffb6c1;
   font-weight: bold;
 }
 
 .rank-third {
-  color: #48bb78;
+  color: #ffafbd;
   font-weight: bold;
 }
 
@@ -794,7 +797,7 @@ onMounted(() => {
 }
 
 .student-avatar {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: linear-gradient(135deg, #ffafbd, #ff6b9c);
   color: white;
   font-weight: bold;
 }
@@ -806,12 +809,12 @@ onMounted(() => {
 .score-text {
   font-size: 1.2rem;
   font-weight: 700;
-  color: #333;
+  color: #6b4a5a;
 }
 
 .score-detail {
   font-size: 0.85rem;
-  color: #666;
+  color: #6b4a5a;
 }
 
 .percentage-tag {
@@ -833,18 +836,18 @@ onMounted(() => {
 .empty-text {
   font-size: 1.5rem;
   font-weight: 600;
-  color: #666;
+  color: #6b4a5a;
   margin-bottom: 10px;
 }
 
 .empty-hint {
-  color: #999;
+  color: #6b4a5a;
 }
 
 .cute-motivation-text {
   margin-top: 20px;
   font-size: 1.1rem;
-  color: #409eff;
+  color: #ff6b9c;
   font-weight: 500;
 }
 
@@ -861,6 +864,28 @@ onMounted(() => {
   font-size: 1rem;
   border-radius: 6px;
   min-width: 120px;
+  background: linear-gradient(135deg, #fff, #fff9f9);
+  border: 1px solid #ffb6c1;
+  color: #6b4a5a;
+}
+
+.action-buttons .el-button:hover {
+  background: linear-gradient(135deg, #fff9f9, #ffb6c1);
+  border: 1px solid #ff6b9c;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 107, 156, 0.2);
+  transition: all 0.3s ease;
+}
+
+.action-buttons .el-button--primary {
+  background: linear-gradient(135deg, #ff6b9c, #ffb6c1);
+  border: none;
+  color: #fff;
+}
+
+.action-buttons .el-button--primary:hover {
+  background: linear-gradient(135deg, #ffb6c1, #ff6b9c);
+  box-shadow: 0 4px 12px rgba(255, 107, 156, 0.3);
 }
 
 /* 动画 */
