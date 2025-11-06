@@ -1,97 +1,108 @@
 <template>
-  <div class="home-container">
-    <!-- 樱花背景装饰 -->
-    <div class="sakura sakura-1">🌸</div>
-    <div class="sakura sakura-2">🌸</div>
-    <div class="sakura sakura-3">🌸</div>
-    <div class="sakura sakura-4">🌸</div>
-    <div class="sakura sakura-5">🌸</div>
-    <div class="sakura sakura-6">🌸</div>
-    <div class="sakura sakura-7">🌸</div>
-    <div class="sakura sakura-8">🌸</div>
-    
-    <!-- 樱花飘落动画 -->
-    <div class="sakura-falling sakura-falling-1">🌸</div>
-    <div class="sakura-falling sakura-falling-2">🌸</div>
-    <div class="sakura-falling sakura-falling-3">🌸</div>
-    <div class="sakura-falling sakura-falling-4">🌸</div>
-    
-    <div class="page-header">
-      <el-page-header @back="goBack" title="返回" content="选择试卷开始考试" class="custom-header" />
-    </div>
+  <div class="background-container"></div>
+  <!-- 樱花背景装饰 -->
+  <div class="sakura sakura-1">🌸</div>
+  <div class="sakura sakura-2">🌸</div>
+  <div class="sakura sakura-3">🌸</div>
+  <div class="sakura sakura-4">🌸</div>
+  <div class="sakura sakura-5">🌸</div>
+  <div class="sakura sakura-6">🌸</div>
+  <div class="sakura sakura-7">🌸</div>
+  <div class="sakura sakura-8">🌸</div>
+  <div class="sakura sakura-9">🌸</div>
+  <div class="sakura sakura-10">🌸</div>
+  <div class="sakura sakura-11">🌸</div>
+  <div class="sakura sakura-12">🌸</div>
+  
+  <!-- 樱花飘落动画 -->
+  <div class="sakura-falling sakura-falling-1">🌸</div>
+  <div class="sakura-falling sakura-falling-2">🌸</div>
+  <div class="sakura-falling sakura-falling-3">🌸</div>
+  <div class="sakura-falling sakura-falling-4">🌸</div>
+  <div class="sakura-falling sakura-falling-5">🌸</div>
+  <div class="sakura-falling sakura-falling-6">🌸</div>
+  
+  <div class="page-wrapper">
+    <div class="side-background left-side"></div>
+    <div class="main-content">
+      <div class="page-header">
+        <el-page-header @back="goBack" title="返回" content="选择试卷开始考试" class="custom-header" />
+      </div>
 
-    <div class="header-title">
-      <div class="emoji-badge">📚</div>
-      <h1 class="main-title">试卷列表</h1>
-      <p class="subtitle">选择您要参加的考试试卷</p>
-    </div>
+      <div class="header-title">
+        <div class="emoji-badge">📚</div>
+        <h1 class="main-title">试卷列表</h1>
+        <p class="subtitle">选择您要参加的考试试卷</p>
+      </div>
 
-    <div class="toolbar">
-      <el-input 
-        v-model="searchKeyword" 
-        placeholder="按试卷名称搜索" 
-        class="search-input custom-search"
-        clearable
-        @clear="fetchPublishedPapers"
-        @keyup.enter="handleSearch"
-      >
-        <template #prepend>
-          <el-icon><Search /></el-icon>
-        </template>
-        <template #append>
-          <el-button :icon="Search" @click="handleSearch" class="search-button">搜索</el-button>
-        </template>
-      </el-input>
-    </div>
-
-    <div class="paper-list-vertical" v-loading="loading">
-      <div v-if="paperList.length > 0" class="list-content">
-        <div 
-          v-for="paper in paperList" 
-          :key="paper.id" 
-          class="paper-item"
+      <div class="toolbar">
+        <el-input 
+          v-model="searchKeyword" 
+          placeholder="按试卷名称搜索" 
+          class="search-input custom-search"
+          clearable
+          @clear="fetchPublishedPapers"
+          @keyup.enter="handleSearch"
         >
-          <div class="paper-emoji">📝</div>
-          <div class="paper-info">
-            <h3 class="paper-name">{{ paper.name }}</h3>
-            <p class="paper-description">{{ paper.description || '这份试卷还没有描述哦~' }}</p>
-            <div class="paper-meta">
-              <div class="meta-item">
-                <div class="meta-icon">❓</div>
-                <div class="meta-text">
-                  <span class="meta-label">题目数量</span>
-                  <span class="meta-value">{{ paper.questionCount }} 道</span>
+          <template #prepend>
+            <el-icon><Search /></el-icon>
+          </template>
+          <template #append>
+            <el-button :icon="Search" @click="handleSearch" class="search-button">搜索</el-button>
+          </template>
+        </el-input>
+      </div>
+
+      <div class="paper-list-vertical" v-loading="loading">
+        <div v-if="paperList.length > 0" class="list-content">
+          <div 
+            v-for="paper in paperList" 
+            :key="paper.id" 
+            class="paper-item"
+          >
+            <div class="paper-emoji">📝</div>
+            <div class="paper-info">
+              <h3 class="paper-name">{{ paper.name }}</h3>
+              <p class="paper-description">{{ paper.description || '这份试卷还没有描述哦~' }}</p>
+              <div class="paper-meta">
+                <div class="meta-item">
+                  <div class="meta-icon">❓</div>
+                  <div class="meta-text">
+                    <span class="meta-label">题目数量</span>
+                    <span class="meta-value">{{ paper.questionCount }} 道</span>
+                  </div>
                 </div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-icon">🏆</div>
-                <div class="meta-text">
-                  <span class="meta-label">总分</span>
-                  <span class="meta-value">{{ paper.totalScore }} 分</span>
+                <div class="meta-item">
+                  <div class="meta-icon">🏆</div>
+                  <div class="meta-text">
+                    <span class="meta-label">总分</span>
+                    <span class="meta-value">{{ paper.totalScore }} 分</span>
+                  </div>
                 </div>
-              </div>
-              <div class="meta-item">
-                <div class="meta-icon">⏰</div>
-                <div class="meta-text">
-                  <span class="meta-label">考试时长</span>
-                  <span class="meta-value">{{ paper.duration }} 分钟</span>
+                <div class="meta-item">
+                  <div class="meta-icon">⏰</div>
+                  <div class="meta-text">
+                    <span class="meta-label">考试时长</span>
+                    <span class="meta-value">{{ paper.duration }} 分钟</span>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="paper-actions">
-            <el-button type="primary" size="large" @click="handleStartExam(paper.id)" :loading="startingExamId === paper.id" class="start-button">
-              <span v-if="!(startingExamId === paper.id)">✨ 开始考试</span>
-              <span v-else>🚀 准备中...</span>
-            </el-button>
+            <div class="paper-actions">
+              <el-button type="primary" size="large" @click="handleStartExam(paper.id)" :loading="startingExamId === paper.id" class="start-button">
+                <span v-if="!(startingExamId === paper.id)">✨ 开始考试</span>
+                <span v-else>🚀 准备中...</span>
+              </el-button>
+            </div>
           </div>
         </div>
-      </div>
-      <div v-else class="empty-state">
-        <el-empty description="暂无已发布的试卷或未找到匹配项" />
-        <div class="empty-emoji">😔</div>
+        <div v-else class="empty-state">
+          <el-empty description="暂无已发布的试卷或未找到匹配项" />
+          <div class="empty-emoji">😔</div>
+        </div>
       </div>
     </div>
+    <div class="side-background right-side"></div>
   </div>
 </template>
 
@@ -143,34 +154,22 @@ onMounted(() => {
 })
 </script>
 
-<style scoped>
-.home-container {
-  padding: 20px;
-  max-width: 1200px;
-  margin: 0 auto;
-  position: relative;
-  overflow: hidden;
-  min-height: 100vh;
+<style>
+.background-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   background: linear-gradient(135deg, #ffefef, #f8e3e3, #fce4ec);
   background-size: 400% 400%;
   animation: gradientBG 15s ease infinite;
-}
-
-@keyframes gradientBG {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  z-index: -1;
 }
 
 /* 樱花装饰元素 */
 .sakura {
-  position: absolute;
+  position: fixed;
   font-size: 24px;
   z-index: 0;
   opacity: 0.7;
@@ -224,6 +223,30 @@ onMounted(() => {
   animation: sway 5s infinite ease-in-out reverse;
 }
 
+.sakura-9 {
+  top: 5%;
+  left: 1%;
+  animation: sway 6s infinite ease-in-out reverse;
+}
+
+.sakura-10 {
+  top: 8%;
+  right: 2%;
+  animation: sway 5s infinite ease-in-out;
+}
+
+.sakura-11 {
+  bottom: 10%;
+  left: 3%;
+  animation: sway 7s infinite ease-in-out;
+}
+
+.sakura-12 {
+  bottom: 5%;
+  right: 1%;
+  animation: sway 4s infinite ease-in-out reverse;
+}
+
 @keyframes sway {
   0%, 100% {
     transform: translate(0, 0) rotate(0deg);
@@ -241,7 +264,7 @@ onMounted(() => {
 
 /* 飘落的樱花 */
 .sakura-falling {
-  position: absolute;
+  position: fixed;
   font-size: 20px;
   z-index: 0;
   opacity: 0.6;
@@ -272,6 +295,18 @@ onMounted(() => {
   animation-delay: 1s;
 }
 
+.sakura-falling-5 {
+  left: 5%;
+  animation-duration: 11s;
+  animation-delay: 3s;
+}
+
+.sakura-falling-6 {
+  left: 90%;
+  animation-duration: 13s;
+  animation-delay: 0s;
+}
+
 @keyframes falling {
   0% {
     transform: translateY(-50px) rotate(0deg);
@@ -279,6 +314,81 @@ onMounted(() => {
   100% {
     transform: translateY(100vh) rotate(360deg);
   }
+}
+
+@keyframes gradientBG {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+</style>
+
+<style scoped>
+.page-wrapper {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.side-background {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+}
+
+.left-side {
+  justify-content: flex-end;
+}
+
+.right-side {
+  justify-content: flex-start;
+}
+
+.main-content {
+  flex: 0 0 800px; /* 固定主内容区域宽度 */
+  padding: 20px;
+  background: linear-gradient(135deg, #fff5f5, #fdf2f2, #fdf4f4);
+  background-size: 400% 400%;
+  animation: gradientBG 15s ease infinite;
+  border-radius: 20px;
+  margin: 20px 0;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 188, 198, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.main-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8);
+  z-index: -1;
+}
+
+/* 在主内容区域添加樱花装饰元素 */
+.main-content::after {
+  content: "🌸";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 24px;
+  opacity: 0.3;
+  transform: rotate(20deg);
+  z-index: -1;
 }
 
 .page-header {
@@ -567,8 +677,17 @@ onMounted(() => {
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .home-container {
-    padding: 15px;
+  .page-wrapper {
+    flex-direction: column;
+  }
+  
+  .side-background {
+    display: none;
+  }
+  
+  .main-content {
+    width: 100%;
+    flex: 1;
   }
   
   .main-title {
