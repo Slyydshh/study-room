@@ -210,6 +210,12 @@ const routes = [
     name: 'PendingQuestionManage', // 路由名称
     component: () => import('../views/PendingQuestionManage.vue'), // 组件路径
     meta: { title: '用户上传审核' } // 页面标题
+  },
+  {
+   path: '/ai-search-question',
+   name: 'AiSearchQuestion',
+   component: () => import('../views/AiSearchQuestion.vue'),
+   meta: { title: 'AI解题' }
   }
 ]
 
