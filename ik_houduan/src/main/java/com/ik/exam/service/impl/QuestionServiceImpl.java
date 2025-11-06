@@ -540,6 +540,13 @@ public class QuestionServiceImpl extends ServiceImpl<QuestionMapper, Question> i
                 Question question = getById(id);
                 //校验：id有，但是题目已经被删除！redis的数据和数据库数据不同步问题！
                 if (question != null){
+                    // 从Redis中获取该题目的查看次数
+                    Double score = redisUtils.zScore(CacheConstants.POPULAR_QUESTIONS_KEY, id);
+                    if (score != null) {
+                        question.setViewCount(score.intValue());
+                    } else {
+                        question.setViewCount(0);
+                    }
                     popularQuestion.add(question);
                 }
             }
