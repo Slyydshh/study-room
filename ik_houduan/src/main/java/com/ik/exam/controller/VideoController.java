@@ -6,6 +6,7 @@ import com.ik.exam.entity.Video;
 import com.ik.exam.service.VideoService;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 
+import com.ik.exam.service.mq.VideoViewProducer;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,6 +30,8 @@ public class VideoController {
 
     @Autowired
     private VideoService videoService;
+    @Autowired
+    private VideoViewProducer videoViewProducer;
 
     /**
      * 分页获取已发布的视频列表
@@ -105,7 +108,10 @@ public class VideoController {
             @Parameter(description = "视频ID") @PathVariable Long videoId,
             @Parameter(description = "观看时长（秒）") @RequestParam Integer viewDuration,
             HttpServletRequest request) {
-        videoService.recordVideoView(videoId, viewDuration, request);
+        // 使用 RabbitMQ 异步处理视频观看计数，避免数据库死锁
+        videoViewProducer.sendViewRecord(videoId);
+        // 如果还需要记录观看时长等其他操作，可以保留原 service 调用
+        // videoService.recordVideoView(videoId, viewDuration, request);
         return Result.success(null);
     }
 

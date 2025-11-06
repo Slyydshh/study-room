@@ -9,12 +9,12 @@
         <!-- 主标题加底色和分割线 -->
         <div class="main-title-bg">
           <h1 class="main-title">
-            <span class="highlight">3分钟</span>技术短视频
+            <span class="highlight">3分钟</span>高效短视频学习
           </h1>
         </div>
         <!-- 渐变分割线 -->
         <div class="header-divider"></div>
-        <div class="sub-title">高效掌握技术点</div>
+        <div class="sub-title">简洁有效掌握技术点</div>
       </div>
     </div>
     <div class="video-container" v-loading="loading">
@@ -819,7 +819,7 @@ const formatTime = (timeString) => {
 }
 .main-title .highlight {
   color: #409eff;
-  background: linear-gradient(90deg, #67c23a 0%, #409eff 100%);
+  background: linear-gradient(90deg, #40afc0 0%, #8e63e5 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   font-weight: 900;
@@ -830,7 +830,7 @@ const formatTime = (timeString) => {
   width: 120px;
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, #67c23a 0%, #409eff 100%);
+  background: linear-gradient(90deg, #67c23a 0%, #8e63e5 100%);
   margin: 8px 0 0 0;
   opacity: 0.7;
 }

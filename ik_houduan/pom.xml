@@ -194,6 +194,11 @@
             <version>${jjwt.version}</version>
             <scope>runtime</scope>
         </dependency>
+        <!--RabbitMQ依赖-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-amqp</artifactId>
+        </dependency>
         <!-- 引入阿里云的模型服务 -->
         <dependency>
             <groupId>com.alibaba.cloud.ai</groupId>

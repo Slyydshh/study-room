@@ -5,11 +5,11 @@
       <div class="header-main">
         <div class="title-section">
           <h1 class="page-title">
-            <el-icon><VideoCamera /></el-icon>
-            3分钟技术短视频
+            <el-icon><PlayCircle /></el-icon>
+            高效短视频学习平台
           </h1>
         </div>
-        <p class="page-desc">3分钟掌握一个技术点，短视频高效学习编程技能</p>
+        <p class="page-desc">专注技术视频学习，快速提升自身技能</p>
       </div>
     </div>
 
@@ -38,30 +38,8 @@
     <!-- 优化的搜索和操作区域 -->
     <div class="search-section">
       <div class="search-controls">
-        <!-- 左侧：搜索区域 -->
-        <div class="search-area">
-          <el-input
-            v-model="searchKeyword"
-            placeholder="搜索视频内容..."
-            prefix-icon="Search"
-            @keyup.enter="handleSearch"
-            clearable
-            style="width: 280px;"
-          />
-          <el-button type="primary" @click="handleSearch" icon="Search">搜索</el-button>
-        </div>
-        
-        <!-- 右侧：投稿和排序 -->
+        <!-- 左侧：投稿和排序 -->
         <div class="action-area">
-          <el-button 
-            type="success" 
-            size="default"
-            @click="showSubmitDialog" 
-            icon="Plus"
-            class="submit-btn"
-          >
-            我要投稿
-          </el-button>
           
           <div class="sort-buttons">
             <span class="sort-label">排序：</span>
@@ -96,7 +74,44 @@
               </el-button>
             </el-button-group>
           </div>
+          
+          <el-button 
+            type="primary" 
+            size="default"
+            @click="showSubmitDialog" 
+            icon="Plus"
+            class="submit-btn"
+          >
+            我要投稿
+          </el-button>
+          <!-- 返回首页按钮 -->
+        <div class="back-home-btn">
+          <el-button 
+            type="success" 
+            size="max"
+            @click="router.push('/')"
+          >
+            <el-icon><Home /></el-icon>
+            返回首页
+          </el-button>
         </div>
+          
+        </div>
+        
+        <!-- 右侧：搜索区域 -->
+        <div class="search-area">
+          <el-input
+            v-model="searchKeyword"
+            placeholder="搜索视频内容..."
+            prefix-icon="Search"
+            @keyup.enter="handleSearch"
+            clearable
+            style="width: 280px;"
+          />
+          <el-button type="primary" @click="handleSearch" icon="Search" class="search-btn">搜索</el-button>
+        </div>
+        
+        
       </div>
     </div>
 
@@ -368,12 +383,12 @@ const changeSortType = (newSortType) => {
 <style scoped>
 .video-list-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #e6f7ff; /* 浅蓝色背景 */
 }
 
 /* 页面头部样式 */
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #409eff 0%, #80cfff 100%);
   color: white;
   text-align: center;
   padding: 30px 20px;
@@ -447,9 +462,9 @@ const changeSortType = (newSortType) => {
 }
 
 .category-item.active {
-  background: #409eff;
+  background: #ff9800;
   color: white;
-  border-color: #409eff;
+  border-color: #ff9800;
 }
 
 .category-name {
@@ -475,6 +490,36 @@ const changeSortType = (newSortType) => {
   max-width: 1200px;
   margin: 0 auto;
   gap: 12px;
+  flex-wrap: wrap;/* 允许换行 */
+}
+
+/* 修改 back-home-btn 样式 */
+.back-home-btn {
+  margin-left: auto; /* 将按钮推到最右侧 */
+  margin-right: 0;
+  flex-shrink: 0; /* 防止按钮缩小 */
+}
+
+/* 添加移动端特定样式 */
+@media (max-width: 768px) {
+  .search-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+  
+  .back-home-btn {
+    margin-left: 0;
+    margin-right: 0;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+  }
+  
+  .action-area {
+    flex-direction: column;
+    gap: 12px;
+  }
 }
 
 .search-area {
@@ -487,19 +532,36 @@ const changeSortType = (newSortType) => {
   display: flex;
   align-items: center;
   gap: 16px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .submit-btn {
   font-weight: 600;
   padding: 10px 20px;
   border-radius: 6px;
-  box-shadow: 0 2px 8px rgba(103, 194, 58, 0.3);
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
   transition: all 0.3s;
+  background-color: #1890ff;
+  border-color: #1890ff;
 }
 
 .submit-btn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(103, 194, 58, 0.4);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.4);
+  background-color: #40a9ff;
+  border-color: #40a9ff;
+}
+
+.search-btn {
+  background-color: #1890ff;
+  border-color: #1890ff;
+  color: white;
+}
+
+.search-btn:hover {
+  background-color: #40a9ff;
+  border-color: #40a9ff;
 }
 
 .sort-buttons {
@@ -716,6 +778,100 @@ const changeSortType = (newSortType) => {
   
   .sort-label {
     margin-bottom: 4px;
+  }
+}
+
+@media (max-width: 576px) {
+  .page-header {
+    padding: 20px 16px;
+  }
+  
+  .header-main {
+    padding: 0 16px;
+  }
+  
+  .title-section {
+    gap: 12px;
+  }
+  
+  .page-title {
+    font-size: 28px;
+  }
+  
+  .page-desc {
+    font-size: 14px;
+  }
+  
+  .category-list {
+    gap: 6px;
+    padding: 0 16px;
+  }
+  
+  .category-item {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  
+  .search-controls {
+    gap: 8px;
+  }
+  
+  .search-area {
+    gap: 6px;
+  }
+  
+  .search-area .el-input {
+    width: 100% !important;
+    max-width: 250px;
+  }
+  
+  .action-area {
+    gap: 8px;
+  }
+  
+  .submit-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+  
+  .sort-buttons {
+    gap: 6px;
+  }
+  
+  .sort-label {
+    font-size: 13px;
+  }
+  
+  .video-card {
+    padding: 12px;
+  }
+  
+  .video-info {
+    padding: 12px;
+  }
+  
+  .video-title {
+    font-size: 14px;
+  }
+  
+  .video-desc {
+    font-size: 12px;
+  }
+  
+  .video-tags {
+    gap: 4px;
+  }
+  
+  .video-stats {
+    font-size: 12px;
+  }
+  
+  .uploader-info {
+    font-size: 11px;
+  }
+  
+  .pagination-wrapper {
+    padding: 30px 16px;
   }
 }
 </style> 

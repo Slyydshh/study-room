@@ -68,7 +68,7 @@
         <el-table-column prop="viewCount" label="观看次数" width="100" />
         <el-table-column prop="likeCount" label="点赞数" width="80" />
         <el-table-column prop="createdAt" label="创建时间" width="180" />
-        <el-table-column label="操作" width="400" fixed="right">
+        <el-table-column label="操作" width="350" fixed="right">
           <template #default="scope">
             <div class="operation-buttons">
               <el-button size="small" @click="previewVideo(scope.row)" icon="VideoPlay" plain>预览</el-button>
