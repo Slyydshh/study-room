@@ -3,7 +3,7 @@
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
-        <img src="../assets/logo1.png" alt="IK Logo" class="logo-img" />
+        <!--img src="../assets/logo1.png" alt="IK Logo" class="logo-img" /-->
         <span class="title">智能刷题</span>
       </div>
       <div class="nav-actions">

@@ -13,7 +13,7 @@
     <!-- 顶部导航栏 -->
     <div class="navbar">
       <div class="logo">
-        <img src="../assets/logo1.png" alt="logo" class="logo-img" />
+        <!--img src="../assets/logo1.png" alt="logo" class="logo-img" /-->
         <span class="title">IK智能练习室 🎓</span>
       </div>
       <div class="nav-actions">
@@ -1027,13 +1027,13 @@ onBeforeUnmount(() => {})
 
 .nav-actions .el-button--primary {
   background-color: #ff6b9c;
-  border-color: #ff6b9c;
+  border-color: #fff;
   box-shadow: 0 2px 6px rgba(255, 107, 156, 0.4);
 }
 
 .nav-actions .el-button--primary:hover {
   background-color: #ff4d80;
-  border-color: #ff4d80;
+  border-color: #fff;
 }
 
 /* 主容器 */
@@ -1043,6 +1043,7 @@ onBeforeUnmount(() => {})
   padding: 20px;
   position: relative;
   z-index: 1;
+  padding-top: 30px;
 }
 
 /* 顶部横幅区域 */
@@ -1208,6 +1209,72 @@ onBeforeUnmount(() => {})
 
 .notice-time {
   color: #999;
+}
+
+/*登录对话框*/
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.dialog-footer .el-button {
+  min-width: 80px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.dialog-footer .el-button:first-child {
+  background-color: transparent;
+  border-color: #dcdfe6;
+  color: #606266;
+}
+
+.dialog-footer .el-button:last-child {
+  margin-left: auto;
+}
+
+/* 修改注册对话框底部按钮布局 */
+.register-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 0;
+}
+
+.register-dialog-footer .el-button {
+  min-width: 80px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.register-dialog-footer .el-button:first-child {
+  background-color: transparent;
+  border-color: #dcdfe6;
+  color: #606266;
+}
+
+.register-dialog-footer .el-button:last-child {
+  margin-left: auto;
+}
+
+/* 响应式调整 */
+@media (max-width: 480px) {
+  .dialog-footer,
+  .register-dialog-footer {
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+  }
+  
+  .dialog-footer .el-button,
+  .register-dialog-footer .el-button {
+    width: 100%;
+    min-width: auto;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
 }
 
 /* 快捷功能区域 */
@@ -1461,39 +1528,59 @@ onBeforeUnmount(() => {})
 @media (max-width: 768px) {
   .navbar {
     padding: 0 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    height: auto;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .logo {
+    margin-bottom: 12px;
+    align-self: center;
+  }
+
+  .title {
+    font-size: 1.2rem;
   }
 
   .nav-actions {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
   .nav-actions .el-button {
     padding: 6px 12px;
-  }
-
-  .nav-actions .el-button span {
-    display: none;
+    min-width: auto;
+    flex: 1;
+    font-size: 12px;
   }
 
   .main-container {
     padding: 16px;
+    padding-top: 25px;
   }
 
   .hero-section {
     grid-template-columns: 1fr;
     gap: 16px;
+    margin-top: 20px;
   }
 
   .carousel-section .el-carousel {
-    height: 200px !important;
+    height: 180px !important;
   }
 
   .banner-img {
-    height: 200px !important;
+    height: 180px !important;
   }
 
   .section-title {
     font-size: 1.2rem;
+    margin-bottom: 24px;
   }
 
   .action-cards {
@@ -1517,13 +1604,50 @@ onBeforeUnmount(() => {})
   .action-card {
     padding: 18px;
   }
-  
+
+  .card-icon {
+    font-size: 2rem;
+  }
+
+  .action-card h3 {
+    font-size: 1rem;
+  }
+
+  .action-card p {
+    font-size: 0.8rem;
+  }
+
   /* 减少小屏幕上的元素数量 */
   .petal:nth-child(n+20) {
     display: none;
   }
   .emoji:nth-child(n+10) {
     display: none;
+  }
+  .navbar {
+    padding: 10px 15px;
+  }
+  
+  .title {
+    font-size: 1.1rem;
+  }
+  
+  .nav-actions {
+    gap: 6px;
+  }
+  
+  .nav-actions .el-button {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+  
+  .main-container {
+    padding: 12px;
+    padding-top: 20px;
+  }
+  
+  .hero-section {
+    margin-top: 15px;
   }
 }
 </style>
