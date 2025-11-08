@@ -197,12 +197,13 @@ const uploading = ref(false)
 const uploadFormRef = ref()
 const videoUploadRef = ref()
 const coverUploadRef = ref()
-const uploadForm = reactive({ title: '', description: '', categoryId: '', tags: '', uploaderName: '', duration: null, videoFile: null, coverFile: null })
+const uploadForm = reactive({ title: '', description: '', categoryId: '', tags: '', uploaderName: '', duration: null, videoFile: null, coverFile: null,uploaderType: 2})
 const uploadRules = {
   title: [{ required: true, message: '请输入视频标题', trigger: 'blur' }],
   categoryId: [{ required: true, message: '请选择分类', trigger: 'change' }],
   uploaderName: [{ required: true, message: '请输入上传者名称', trigger: 'blur' }],
-  videoFile: [{ required: true, message: '请上传视频文件', trigger: 'change' }]
+  videoFile: [{ required: true, message: '请上传视频文件', trigger: 'change' }],
+  uploaderType: [{ required: true, message: '请选择上传类型', trigger: 'change' }]
 }
 const previewDialogVisible = ref(false)
 const currentPreviewVideo = ref({})
@@ -244,7 +245,15 @@ const handleSearch = () => { pagination.current = 1; getVideoList(); }
 const resetSearch = () => { Object.assign(searchForm, { keyword: '', status: '', uploaderType: '', categoryId: '' }); handleSearch(); }
 const handleSizeChange = (size) => { pagination.size = size; getVideoList(); }
 const handleCurrentChange = (current) => { pagination.current = current; getVideoList(); }
-const showUploadDialog = () => { uploadDialogVisible.value = true; }
+const showUploadDialog = () => { 
+  uploadDialogVisible.value = true; 
+  // 根据当前登录用户身份设置 uploaderType
+  if (currentUserRole === 'admin') {
+    uploadForm.uploaderType = 2
+  } else {
+    uploadForm.uploaderType = 1
+  }
+}
 
 const handleVideoFileChange = (file) => {
   uploadForm.videoFile = file.raw

@@ -1,4 +1,5 @@
 import request from '../utils/request'
+import axios from 'axios'
 
 /**
  * 视频相关的API
@@ -19,17 +20,6 @@ export function getVideos(params) {
     url: '/api/videos',
     method: 'get',
     params
-  })
-}
-
-/**
- * 获取视频详情
- * @param {number} id - 视频ID
- */
-export function getVideoDetail(id) {
-  return request({
-    url: `/api/videos/${id}`,
-    method: 'get'
   })
 }
 
@@ -57,11 +47,10 @@ export function getLatestVideos(limit = 10) {
   })
 }
 
- /**
-  * 获取按点赞量排序的视频列表
-  * 
-  */
-export const getMostLikedVideos = (limit) => {
+/**
+ * 获取按点赞量排序的视频列表
+ */
+export function getMostLikedVideos(limit) {
   return request({
     url: '/api/videos/liked',
     method: 'get',
@@ -70,13 +59,33 @@ export const getMostLikedVideos = (limit) => {
 }
 
 /**
- *获取按时长排序的视频列表
+ * 获取按时长排序的视频列表
  */
-export const getVideosByDuration = (limit, order = 'desc') => {
+export function getVideosByDuration(limit, order = 'desc') {
   return request({
     url: '/api/videos/duration',
     method: 'get',
     params: { limit, order }
+  })
+}
+
+// 新增的函数，用于获取分类及其子分类下的视频
+export function getVideosWithChildren(categoryId, params) {
+  return request({
+    url: `/api/video-categories/${categoryId}/videos-with-children`,
+    method: 'get',
+    params
+  })
+}
+
+/**
+ * 获取视频详情
+ * @param {number} id - 视频ID
+ */
+export function getVideoDetail(id) {
+  return request({
+    url: `/api/videos/${id}`,
+    method: 'get'
   })
 }
 
@@ -205,4 +214,4 @@ export function getVideoDetailStats(videoId, days = 30) {
     method: 'get',
     params: { days }
   })
-} 
+}

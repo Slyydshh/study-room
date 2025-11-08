@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.1.0",
-    "axios": "^1.4.0",
+    "axios": "^1.13.2",
     "echarts": "^5.4.3",
     "element-plus": "^2.3.8",
     "html2canvas": "^1.4.1",

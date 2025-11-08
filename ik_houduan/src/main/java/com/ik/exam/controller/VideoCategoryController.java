@@ -2,6 +2,7 @@ package com.ik.exam.controller;
 
 
 import com.ik.exam.common.Result;
+import com.ik.exam.entity.Video;
 import com.ik.exam.entity.VideoCategory;
 import com.ik.exam.service.VideoCategoryService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -114,5 +115,18 @@ public class VideoCategoryController {
             @Parameter(description = "分类ID") @PathVariable Long id) {
         videoCategoryService.deleteCategory(id);
         return Result.success(null);
+    }
+
+    /**
+     * 获取指定分类及其子分类下的所有视频列表
+     * @param id 分类ID
+     * @return 视频列表
+     */
+    @GetMapping("/{id}/videos-with-children")
+    @Operation(summary = "获取分类及其子分类的视频列表", description = "获取指定分类及其所有子分类下的全部视频信息")
+    public Result<List<Video>> getVideosWithChildren(
+            @Parameter(description = "分类ID") @PathVariable Long id) {
+        List<Video> videos = videoCategoryService.getVideosWithChildren(id);
+        return Result.success(videos);
     }
 } 

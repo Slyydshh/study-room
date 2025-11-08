@@ -224,10 +224,11 @@ import {
   ArrowLeft
 } from '@element-plus/icons-vue'
 import { getVideoDetail, toggleVideoLike, recordVideoView, getPopularVideos } from '../api/video'
+import axios from 'axios'
 
 const route = useRoute()
 const router = useRouter()
-
+const viewDuration = ref(0)
 // 响应式数据
 const loading = ref(false)
 const relatedLoading = ref(false)
@@ -245,6 +246,10 @@ const watchStartTime = ref(0)
 const totalWatchTime = ref(0)
 const lastRecordTime = ref(0)
 
+// 添加这些缺失的响应式引用
+const videoId = ref(null)
+
+
 // 默认封面
 const defaultCover = '/images/default-video-cover.jpg'
 
@@ -252,6 +257,9 @@ const defaultCover = '/images/default-video-cover.jpg'
 onMounted(() => {
   loadVideoDetail()
   loadRelatedVideos()
+})
+onMounted(() => {
+  videoId.value = route.params.id
 })
 
 onUnmounted(() => {
@@ -309,9 +317,9 @@ const onVideoEnded = () => {
 }
 
 const onTimeUpdate = () => {
-  // 每30秒记录一次观看时长
   const now = Date.now()
   if (now - lastRecordTime.value >= 30000) {
+    viewDuration.value = Math.floor((now - watchStartTime.value) / 1000)
     recordWatchTime()
     lastRecordTime.value = now
   }
@@ -319,17 +327,17 @@ const onTimeUpdate = () => {
 
 // 记录观看时长
 const recordWatchTime = async () => {
-  if (watchStartTime.value > 0) {
-    const watchDuration = Math.floor((Date.now() - watchStartTime.value) / 1000)
-    totalWatchTime.value += watchDuration
-    
-    try {
-      await recordVideoView(videoInfo.value.id, totalWatchTime.value)
-    } catch (error) {
+  try {
+    await axios.post(`/api/videos/${videoId.value}/view`, {
+      viewDuration: viewDuration.value
+    })
+    console.log('观看时长记录成功')
+  } catch (error) {
+    if (error.code === 'ECONNABORTED') {
+      console.error('请求超时，请稍后重试')
+    } else {
       console.error('记录观看时长失败:', error)
     }
-    
-    watchStartTime.value = Date.now()
   }
 }
 

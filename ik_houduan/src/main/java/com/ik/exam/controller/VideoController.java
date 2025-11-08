@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
-
+import com.ik.exam.entity.VideoViewRequest;
 /**
  * 用户端视频控制器
  * 处理用户端视频浏览、观看、点赞、投稿等功能
@@ -125,7 +125,7 @@ public class VideoController {
     /**
      * 记录视频观看
      * @param videoId 视频ID
-     * @param viewDuration 观看时长（秒）
+     *
      * @param request HTTP请求对象
      * @return 操作结果
      */
@@ -133,12 +133,16 @@ public class VideoController {
     @Operation(summary = "记录视频观看", description = "记录用户观看视频的行为和时长")
     public Result<Void> recordVideoView(
             @Parameter(description = "视频ID") @PathVariable Long videoId,
-            @Parameter(description = "观看时长（秒）") @RequestParam Integer viewDuration,
-            HttpServletRequest request) {
-        // 使用 RabbitMQ 异步处理视频观看计数，避免数据库死锁
+            @Parameter(description = "观看时长（秒）") @RequestBody VideoViewRequest request) {
+
+        // 使用 RabbitMQ 异步处理视频观看计数
         videoViewProducer.sendViewRecord(videoId);
-        // 如果还需要记录观看时长等其他操作，可以保留原 service 调用
-        // videoService.recordVideoView(videoId, viewDuration, request);
+
+        // 如果需要记录观看时长，可以调用 service 方法
+        if (request.getViewDuration() != null && request.getViewDuration() > 0) {
+            videoService.recordVideoView(videoId, request.getViewDuration(), null);
+        }
+
         return Result.success(null);
     }
 

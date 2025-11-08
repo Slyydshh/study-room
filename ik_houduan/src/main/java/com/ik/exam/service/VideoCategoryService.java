@@ -1,5 +1,6 @@
 package com.ik.exam.service;
 
+import com.ik.exam.entity.Video;
 import com.ik.exam.entity.VideoCategory;
 
 import java.util.List;
@@ -59,4 +60,11 @@ public interface VideoCategoryService {
      * @param id 分类ID
      */
     void deleteCategory(Long id);
+    /**
+     * 获取指定分类及其子分类下的所有视频
+     * @param categoryId 分类ID
+     * @return 视频列表
+     */
+    List<Video> getVideosWithChildren(Long categoryId);
+
 } 

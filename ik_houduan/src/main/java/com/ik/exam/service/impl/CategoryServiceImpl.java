@@ -121,7 +121,5 @@ public class CategoryServiceImpl extends ServiceImpl<CategoryMapper, Category> i
         );
         log.info("删除分类: {}", category);
         log.info("删除分类下的题目: {}", id);
-
-
     }
 }

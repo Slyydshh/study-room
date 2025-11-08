@@ -215,7 +215,14 @@ import {
   View, 
   Star 
 } from '@element-plus/icons-vue'
-import { getVideos, getPopularVideos, getLatestVideos, getMostLikedVideos,getVideosByDuration } from '../api/video'
+import { 
+  getVideos, 
+  getPopularVideos, 
+  getLatestVideos, 
+  getMostLikedVideos, 
+  getVideosByDuration,
+  getVideosWithChildren 
+} from '../api/video'
 import { getTopVideoCategories } from '../api/videoCategory'
 import VideoSubmitForm from '../components/VideoSubmitForm.vue'
 
@@ -259,31 +266,38 @@ const loadVideoList = async () => {
     const params = {
       page: currentPage.value,
       size: pageSize.value,
-      categoryId: selectedCategoryId.value,
       keyword: searchKeyword.value
     }
-    
+
+    // 移除空值参数
+    Object.keys(params).forEach(key => {
+      if (params[key] === null || params[key] === undefined || params[key] === '') {
+        delete params[key]
+      }
+    })
+
     let apiCall = getVideos
-    
+
     // 根据排序类型选择不同的API
     if (sortType.value === 'popular' && !selectedCategoryId.value && !searchKeyword.value) {
       apiCall = () => getPopularVideos(pageSize.value)
     } else if (sortType.value === 'latest' && !selectedCategoryId.value && !searchKeyword.value) {
       apiCall = () => getLatestVideos(pageSize.value)
-    }else if (sortType.value === 'mostLiked' && !selectedCategoryId.value && !searchKeyword.value) {
+    } else if (sortType.value === 'mostLiked' && !selectedCategoryId.value && !searchKeyword.value) {
       apiCall = () => getMostLikedVideos(pageSize.value)
     } else if (sortType.value === 'duration' && !selectedCategoryId.value && !searchKeyword.value) {
       apiCall = () => getVideosByDuration(pageSize.value, 'desc')
+    } else if (selectedCategoryId.value !== null) {
+      // 当选择了分类时，使用新的接口
+      apiCall = () => getVideosWithChildren(selectedCategoryId.value, params)
     }
-    
-    const res = await apiCall(params)
-    
-    if (res.data.records) {
-      // 分页数据
-      videoList.value = res.data.records
+
+    const res = await apiCall()
+
+    if (res.data.record) {
+      videoList.value = res.data.record
       totalCount.value = res.data.total
     } else {
-      // 直接数组数据（热门、最新接口）
       videoList.value = res.data || []
       totalCount.value = videoList.value.length
     }

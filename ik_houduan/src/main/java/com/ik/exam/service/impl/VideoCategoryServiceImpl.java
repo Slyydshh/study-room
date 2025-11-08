@@ -236,4 +236,35 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
             .filter(c -> c.getParentId() == 0)
             .collect(Collectors.toList());
     }
+
+    /**
+     * 递归收集指定分类及其所有子分类的ID
+     */
+    private void collectChildCategoryIds(List<VideoCategory> allCategories, Long parentId, List<Long> result) {
+        for (VideoCategory category : allCategories) {
+            if (category.getParentId().equals(parentId)) {
+                result.add(category.getId());
+                // 递归查找子节点
+                collectChildCategoryIds(allCategories, category.getId(), result);
+            }
+        }
+    }
+
+    @Override
+    public List<Video> getVideosWithChildren(Long categoryId) {
+        // 获取分类树，用于查找所有子分类
+        List<VideoCategory> allCategories = videoCategoryMapper.selectList(null);
+
+        // 递归收集所有子分类ID（包括自己）
+        List<Long> categoryIds = new ArrayList<>();
+        categoryIds.add(categoryId);
+        collectChildCategoryIds(allCategories, categoryId, categoryIds);
+
+        // 查询这些分类下的所有视频
+        LambdaQueryWrapper<Video> queryWrapper = new LambdaQueryWrapper<Video>()
+                .in(Video::getCategoryId, categoryIds)
+                .eq(Video::getStatus, Video.STATUS_PUBLISHED);
+
+        return videoMapper.selectList(queryWrapper);
+    }
 } 

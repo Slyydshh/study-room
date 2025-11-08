@@ -41,15 +41,14 @@
 
       <!-- 视频分类 -->
       <el-form-item label="视频分类" prop="categoryId">
-        <el-cascader
-          v-model="categoryPath"
-          :options="categoryOptions"
-          :props="cascaderProps"
-          placeholder="请选择视频分类"
-          style="width: 100%"
-          @change="handleCategoryChange"
-        />
-      </el-form-item>
+  <el-cascader 
+    v-model="categoryPath" 
+    :options="categoryTree" 
+    :props="cascaderProps"
+    placeholder="请先选择一级分类，再选择二级分类"    style="width: 100%"
+    @change="handleCategoryChange"
+    clearable />
+</el-form-item>
 
       <!-- 上传者姓名 -->
       <el-form-item label="上传者" prop="uploaderName">
