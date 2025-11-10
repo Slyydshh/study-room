@@ -8,6 +8,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
+import java.net.URI;
+
 @Slf4j
 @Component
 public class OSSUtil {
@@ -67,12 +69,30 @@ public class OSSUtil {
     }
 
     public void deleteFile(String fileUrl) {
-        OSS ossClient = new OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);
+        if (fileUrl == null || fileUrl.trim().isEmpty()) {
+            return; // 忽略空文件
+        }
+
         try {
-            String objectKey = fileUrl.replace("https://" + bucketName + "." + endpoint.split("//")[1] + "/", "");
-            ossClient.deleteObject(bucketName, objectKey);
-        } finally {
-            ossClient.shutdown();
+            URI uri = URI.create(fileUrl);
+            String objectKey = uri.getPath();
+
+            if (objectKey == null || objectKey.isEmpty()) {
+                objectKey = "/";
+            }
+
+            // 移除前导斜杠
+            objectKey = objectKey.startsWith("/") ? objectKey.substring(1) : objectKey;
+
+            OSS ossClient = new OSSClientBuilder().build(endpoint, accessKeyId, accessKeySecret);
+            try {
+                ossClient.deleteObject(bucketName, objectKey);
+            } finally {
+                ossClient.shutdown();
+            }
+        } catch (Exception e) {
+            log.error("Failed to delete file from OSS: {}", fileUrl, e);
+            throw new RuntimeException("OSS 删除失败: " + e.getMessage());
         }
     }
 }

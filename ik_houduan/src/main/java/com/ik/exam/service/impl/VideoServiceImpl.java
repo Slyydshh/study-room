@@ -15,6 +15,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.ik.exam.utils.OSSUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +32,7 @@ import java.util.Map;
  * 视频Service实现类
  * 提供视频管理的完整业务逻辑实现
  */
+@Slf4j
 @Service
 public class VideoServiceImpl implements VideoService {
 
@@ -356,6 +358,7 @@ public class VideoServiceImpl implements VideoService {
             throw new RuntimeException("视频不存在");
         }
 
+        try {
         // 删除相关数据
         videoLikeMapper.delete(new LambdaQueryWrapper<VideoLike>().eq(VideoLike::getVideoId, videoId));
         videoViewMapper.delete(new LambdaQueryWrapper<VideoView>().eq(VideoView::getVideoId, videoId));
@@ -371,6 +374,12 @@ public class VideoServiceImpl implements VideoService {
             ossUtil.deleteFile(video.getCoverUrl());
         }
 
+
+        videoMapper.deleteById(videoId);
+    } catch (Exception e) {
+        log.error("删除视频失败，videoId: {}, error: {}", videoId, e.getMessage());
+        throw new RuntimeException("删除失败：" + e.getMessage());
+    }
         // TODO: 删除文件存储中的视频文件和封面文件
     }
 

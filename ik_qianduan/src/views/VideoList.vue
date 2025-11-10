@@ -401,12 +401,12 @@ const changeSortType = (newSortType) => {
 <style scoped>
 .video-list-page {
   min-height: 100vh;
-  background: #e6f7ff; /* 浅蓝色背景 */
+  background:#ffe6f0; /* 浅粉色背景 */
 }
 
 /* 页面头部样式 */
 .page-header {
-  background: linear-gradient(135deg, #409eff 0%, #80cfff 100%);
+  background: linear-gradient(135deg, #ffe6f0 0%, #ffccf2 100%); /* 浅粉色渐变背景 */
   color: white;
   text-align: center;
   padding: 30px 20px;
@@ -431,17 +431,20 @@ const changeSortType = (newSortType) => {
   font-size: 36px;
   font-weight: 700;
   margin: 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* 添加文字阴影 */
 }
 
 .page-title .el-icon {
   margin-right: 12px;
   font-size: 36px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3); /* 图标也添加阴影 */
 }
 
 .page-desc {
   font-size: 16px;
   opacity: 0.9;
   margin: 0;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2); /* 添加较浅的文字阴影 */
 }
 
 /* 分类导航样式 */
