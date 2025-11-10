@@ -83,6 +83,7 @@ public class PaperServiceImpl extends ServiceImpl<PaperMapper, Paper> implements
     @Override
     public Paper updatePaper(Integer id, PaperVo paperVo) {
         Paper paper = getById(id);
+        // log.info(paper.toString());
 
         if ("PUBLISHED".equals(paper.getStatus())) {
             log.warn("当前试卷已发布，无法修改");
@@ -98,6 +99,8 @@ public class PaperServiceImpl extends ServiceImpl<PaperMapper, Paper> implements
         }
 
         BeanUtils.copyProperties(paperVo, paper);
+        paper.setQuestionCount(paperVo.getQuestions().size());
+        paper.setTotalScore(paperVo.getQuestions().values().stream().reduce(BigDecimal.ZERO, BigDecimal::add));
         paperMapper.updateById(paper);
 
         // 删除原题目

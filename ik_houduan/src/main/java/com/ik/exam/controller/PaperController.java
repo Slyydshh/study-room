@@ -106,7 +106,6 @@ public class PaperController {
 
     /**
      * 获取试卷详情（包含题目）
-     * todo 测试
      */
     @GetMapping("/{id}")  // 处理GET请求
     @Operation(summary = "获取试卷详情", description = "获取试卷的详细信息，包括试卷基本信息和包含的所有题目")  // API描述

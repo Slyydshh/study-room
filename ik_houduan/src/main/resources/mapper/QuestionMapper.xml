@@ -48,7 +48,7 @@
         JOIN questions qs on pq.question_id = qs.id
         JOIN question_answers qa ON qa.question_id=qs.id
         LEFT JOIN question_choices qc on qc.question_id=qs.id
-        WHERE pq.paper_id = 9 AND pq.is_deleted=0 AND qs.is_deleted = 0 AND qa.is_deleted = 0 AND qc.is_deleted = 0
+        WHERE pq.paper_id = #{paperId} AND pq.is_deleted=0 AND qs.is_deleted = 0 AND qa.is_deleted = 0 AND qc.is_deleted = 0
         ORDER BY qc.sort ASC
     </select>
 
