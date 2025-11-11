@@ -30,8 +30,10 @@ public class RedisConfiguration {
 
 
     // 向量redis数据库
-    private final String vectorRedisHost = "192.168.120.105";
-    private final int vectorRedisPort = 6379;
+    // private final String vectorRedisHost = "192.168.120.105";
+    private final String vectorRedisHost = "192.168.65.128";
+
+    private final int vectorRedisPort = 6380;
     private final String vectorRedisPassword = "";
 
     @Value("${vectorstore.redis.initialize-schema:true}")

@@ -50,7 +50,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> i
     @Override
     public ExamRecord getExamRecordDetail(Integer examId) {
         //根据id查询考试记录对象
-        ExamRecord examRecord = getById(examId);
+          ExamRecord examRecord = getById(examId);
         if (examRecord == null){
             throw new RuntimeException("考试记录已经被删除，请重新考试");
         }
