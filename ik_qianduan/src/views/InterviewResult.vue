@@ -207,7 +207,7 @@
 import { ref, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { Lightbulb } from '@element-plus/icons-vue'
+// import { Lightbulb } from '@element-plus/icons-vue'
 import { getMockInterviewDetail } from '@/api/interviewQuestion'
 import * as echarts from 'echarts'
 

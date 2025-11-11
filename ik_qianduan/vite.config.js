@@ -13,11 +13,11 @@ export default defineConfig({
   server: {
     port: 3001, // 前端服务端口
     //现在配置的绝对地址，不走代理！后台处理跨域
-    proxy: {
-      '/api': {
-        target: 'http://localhost:8080', // 后端服务地址
-        changeOrigin: true
-      }
-    }
+    // proxy: {
+    //   '/api': {
+    //     target: 'http://192.168.120.101:8080', // 后端服务地址
+    //     changeOrigin: true
+    //   }
+    // }
   }
 }) 

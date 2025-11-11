@@ -213,9 +213,9 @@ import { ElMessage } from 'element-plus'
 import { 
   getInterviewQuestionDetail, 
   incrementViewCount,
-  getRelatedQuestions,
-  submitEvaluation,
-  toggleFavorite
+  // getRelatedQuestions,
+  // submitEvaluation,
+  // toggleFavorite
 } from '@/api/interviewQuestion'
 
 export default {

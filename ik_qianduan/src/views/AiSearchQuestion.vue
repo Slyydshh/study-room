@@ -226,7 +226,7 @@
             formData.append('inputMsg', imageQuestion.value || '请解答这道题')
 
             // 发送请求并处理流式响应
-            const response = await fetch('http://localhost:8080/api/photo-search/imageToText', {
+            const response = await fetch('/api/photo-search/imageToText', {
                 method: 'POST',
                 body: formData,
                 signal: abortController.value.signal  // 将信号传递给 fetch 请求
@@ -306,7 +306,8 @@
 
         try {
             // 发送请求并处理流式响应
-            const response = await fetch(`http://localhost:8080/api/photo-search/textToText?msg=${encodeURIComponent(textQuestion.value)}`, {
+            // http://localhost:8080
+            const response = await fetch(`/api/photo-search/textToText?msg=${encodeURIComponent(textQuestion.value)}`, {
                 signal: abortController.value.signal  // 将信号传递给 fetch 请求
             })
 

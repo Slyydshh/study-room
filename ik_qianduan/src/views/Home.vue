@@ -300,7 +300,7 @@ const bannerList = ref([
     id: 1,
     title: '智能AI生成题目 🤖',
     description: '利用先进AI技术，快速生成高质量考试题目',
-    imageUrl: '/api/banners/ai-generate.jpg',
+    imageUrl: '/banners/ai-generate.jpg',
     linkUrl: '/ai-generate',
     isActive: true
   },
@@ -308,7 +308,7 @@ const bannerList = ref([
     id: 2,
     title: '海量题库资源 📖',
     description: '覆盖多个学科领域，题目类型丰富多样',
-    imageUrl: '/api/banners/question-bank.jpg',
+    imageUrl: '/banners/question-bank.jpg',
     linkUrl: '/practice',
     isActive: true
   },
@@ -316,7 +316,7 @@ const bannerList = ref([
     id: 3,
     title: '智能学习分析 📊',
     description: '详细的答题报告，帮助您精准提升',
-    imageUrl: '/api/banners/analysis.jpg',
+    imageUrl: '/banners/analysis.jpg',
     linkUrl: '/analysis',
     isActive: true
   }
