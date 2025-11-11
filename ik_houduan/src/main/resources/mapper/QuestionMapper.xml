@@ -20,7 +20,8 @@
 
     </resultMap>
     <select id="getQuestionsByPaperId" resultMap="questionMapper">
-        SELECT pq.score paper_score,
+        SELECT
+        pq.score paper_score,
         qs.id,
         qs.title,
         qs.type,
@@ -45,11 +46,25 @@
         qc.create_time qc_create_time,
         qc.update_time qc_update_time
         FROM paper_question pq
-        JOIN questions qs on pq.question_id = qs.id
-        JOIN question_answers qa ON qa.question_id=qs.id
-        LEFT JOIN question_choices qc on qc.question_id=qs.id
-        WHERE pq.paper_id = #{paperId} AND pq.is_deleted=0 AND qs.is_deleted = 0 AND qa.is_deleted = 0 AND qc.is_deleted = 0
-        ORDER BY qc.sort ASC
+        -- 关联题目表（过滤已删除的题目）
+        JOIN questions qs
+        ON pq.question_id = qs.id
+        AND qs.is_deleted = 0  -- 条件移到JOIN ON中，更清晰
+        -- 关联答案表（假设题目必须有答案，用JOIN；若允许无答案，用LEFT JOIN）
+        JOIN question_answers qa
+        ON qa.question_id = qs.id
+        AND qa.is_deleted = 0  -- 条件移到JOIN ON中
+        -- 关联选项表（保留无选项的题目，条件放在ON中）
+        LEFT JOIN question_choices qc
+        ON qc.question_id = qs.id
+        AND qc.is_deleted = 0  -- 关键：将qc的过滤条件从WHERE移到ON，避免过滤NULL记录
+        -- 主表过滤条件
+        WHERE pq.paper_id = #{paperId}
+        AND pq.is_deleted = 0
+        -- 排序：对有选项的按sort排，无选项的放最后（或最前）
+        ORDER BY
+        CASE WHEN qc.sort IS NULL THEN 1 ELSE 0 END ASC,  -- 无选项的放后面
+        qc.sort ASC;  -- 有选项的按sort升序
     </select>
 
     <!--
