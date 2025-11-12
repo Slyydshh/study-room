@@ -222,19 +222,37 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
         categories.forEach(category -> {
             List<VideoCategory> children = childrenMap.getOrDefault(category.getId(), new ArrayList<>());
             category.setChildren(children);
-            
-            // 汇总子分类的视频数量到父分类
-            long childrenCount = children.stream()
-                .mapToLong(c -> c.getVideoCount() != null ? c.getVideoCount() : 0L)
-                .sum();
-            long selfCount = category.getVideoCount() != null ? category.getVideoCount() : 0L;
-            category.setVideoCount(selfCount + childrenCount);
+        });
+        
+        // 汇总子分类的视频数量到父分类
+        categories.forEach(category -> {
+            // 只对顶级分类计算其子树的视频总数
+            if (category.getParentId() == 0) {
+                long selfCount = category.getVideoCount() != null ? category.getVideoCount() : 0L;
+                long childrenCount = calculateSubtreeVideoCount(category);
+                category.setVideoCount(selfCount + childrenCount);
+            }
         });
         
         // 返回顶级分类（parentId = 0）
         return categories.stream()
             .filter(c -> c.getParentId() == 0)
             .collect(Collectors.toList());
+    }
+    
+    /**
+     * 计算分类及其所有子孙分类的视频总数
+     */
+    private long calculateSubtreeVideoCount(VideoCategory category) {
+        long selfCount = category.getVideoCount() != null ? category.getVideoCount() : 0L;
+        List<VideoCategory> children = category.getChildren();
+        if (children == null) {
+            return selfCount;
+        }
+        long childrenCount = children.stream()
+            .mapToLong(this::calculateSubtreeVideoCount)
+            .sum();
+        return selfCount + childrenCount;
     }
 
     /**

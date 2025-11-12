@@ -154,7 +154,7 @@
     import { useRouter } from 'vue-router'
     import { ElMessage, ElNotification } from 'element-plus'
     import { UploadFilled, Search, Refresh, Close, ArrowLeft, Loading, Camera } from '@element-plus/icons-vue'
-    import request from '../utils/request'
+    // import request from '../utils/request'
 
     const router = useRouter()
 
@@ -213,9 +213,7 @@
             return
         }
 
-        // 创建一个新的 AbortController 用于控制请求
         abortController.value = new AbortController()
-
         searching.value = true
         searchResult.value = ''
         streamingResult.value = ''
@@ -225,65 +223,48 @@
             formData.append('file', uploadedFile.value)
             formData.append('inputMsg', imageQuestion.value || '请解答这道题')
 
-            // 发送请求并处理流式响应
-            const response = await fetch('/api/photo-search/imageToText', {
+            const response = await fetch('http://114.215.203.18/api/photo-search/imageToText', {
                 method: 'POST',
                 body: formData,
-                signal: abortController.value.signal  // 将信号传递给 fetch 请求
+                signal: abortController.value.signal
+                // 注意：不要设置 Content-Type，让浏览器自动设置
             })
 
             if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`)
+                const errorMsg = await response.text().catch(() => '未知错误')
+                throw new Error(`HTTP ${response.status}: ${errorMsg}`)
             }
 
             const reader = response.body.getReader()
             const decoder = new TextDecoder('utf-8')
             let result = ''
-
             while (true) {
-                // 检查是否已取消请求
-                if (abortController.value.signal.aborted) {
-                    break
-                }
-
+                if (abortController.value.signal.aborted) break
                 const { done, value } = await reader.read()
                 if (done) break
-
                 const chunk = decoder.decode(value, { stream: true })
                 result += chunk
                 streamingResult.value = result
-
-                // 滚动到底部
-                setTimeout(() => {
-                    const resultElement = document.querySelector('.result-content')
-                    if (resultElement) {
-                        resultElement.scrollTop = resultElement.scrollHeight
-                    }
-                }, 0)
+                queueMicrotask(() => {
+                    const el = document.querySelector('.result-content')
+                    if (el) el.scrollTop = el.scrollHeight
+                })
             }
 
-            // 如果没有被中断，则设置最终结果
             if (!abortController.value.signal.aborted) {
                 searchResult.value = result
                 streamingResult.value = ''
-
-                ElNotification.success({
-                    title: '搜题成功',
-                    message: '已找到相关解答',
-                    duration: 3000
-                })
+                ElNotification.success({ title: '搜题成功', message: '已找到相关解答' })
             }
         } catch (error) {
-            // 忽略取消请求的错误
             if (error.name === 'AbortError') {
                 ElMessage.info('已停止生成')
                 searchResult.value = streamingResult.value
                 streamingResult.value = ''
                 return
             }
-
-            console.error('搜索失败:', error)
-            ElMessage.error('搜索失败: ' + error.message)
+            console.error('图片搜题失败:', error)
+            ElMessage.error('搜索失败: ' + (error.message || '请求异常'))
         } finally {
             searching.value = false
             abortController.value = null
@@ -297,72 +278,53 @@
             return
         }
 
-        // 创建一个新的 AbortController 用于控制请求
         abortController.value = new AbortController()
-
         searching.value = true
         searchResult.value = ''
         streamingResult.value = ''
 
         try {
-            // 发送请求并处理流式响应
-            // http://localhost:8080
-            const response = await fetch(`/api/photo-search/textToText?msg=${encodeURIComponent(textQuestion.value)}`, {
-                signal: abortController.value.signal  // 将信号传递给 fetch 请求
+            const url = `http://114.215.203.18/api/photo-search/textToText?msg=${encodeURIComponent(textQuestion.value)}`
+            const response = await fetch(url, {
+                method: 'GET',
+                signal: abortController.value.signal,
+                headers: {
+                    'Accept': 'text/html, text/plain, text/event-stream'
+                }
             })
 
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`)
-            }
+            if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`)
 
             const reader = response.body.getReader()
             const decoder = new TextDecoder('utf-8')
             let result = ''
-
             while (true) {
-                // 检查是否已取消请求
-                if (abortController.value.signal.aborted) {
-                    break
-                }
-
+                if (abortController.value.signal.aborted) break
                 const { done, value } = await reader.read()
                 if (done) break
-
                 const chunk = decoder.decode(value, { stream: true })
                 result += chunk
                 streamingResult.value = result
-
-                // 滚动到底部
-                setTimeout(() => {
-                    const resultElement = document.querySelector('.result-content')
-                    if (resultElement) {
-                        resultElement.scrollTop = resultElement.scrollHeight
-                    }
-                }, 0)
+                queueMicrotask(() => {
+                    const el = document.querySelector('.result-content')
+                    if (el) el.scrollTop = el.scrollHeight
+                })
             }
 
-            // 如果没有被中断，则设置最终结果
             if (!abortController.value.signal.aborted) {
                 searchResult.value = result
                 streamingResult.value = ''
-
-                ElNotification.success({
-                    title: '搜题成功',
-                    message: '已找到相关解答',
-                    duration: 3000
-                })
+                ElNotification.success({ title: '搜题成功', message: '已找到相关解答' })
             }
         } catch (error) {
-            // 忽略取消请求的错误
             if (error.name === 'AbortError') {
                 ElMessage.info('已停止生成')
                 searchResult.value = streamingResult.value
                 streamingResult.value = ''
                 return
             }
-
-            console.error('搜索失败:', error)
-            ElMessage.error('搜索失败: ' + error.message)
+            console.error('文字搜题失败:', error)
+            ElMessage.error('搜索失败: ' + (error.message || '未知错误'))
         } finally {
             searching.value = false
             abortController.value = null

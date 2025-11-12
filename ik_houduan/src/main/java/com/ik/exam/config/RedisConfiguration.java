@@ -29,9 +29,11 @@ public class RedisConfiguration {
     private String password;
 
 
-    // 向量redis数据库
+    // 向量redis数据库   todo ： 配置向量数据库
     // private final String vectorRedisHost = "192.168.120.105";
-    private final String vectorRedisHost = "192.168.65.128";
+    // private final String vectorRedisHost = "192.168.65.128";
+    // private final String vectorRedisHost = "localhost";
+    private final String vectorRedisHost = "114.215.203.18";
 
     private final int vectorRedisPort = 6380;
     private final String vectorRedisPassword = "";

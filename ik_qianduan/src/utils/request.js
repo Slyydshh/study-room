@@ -3,8 +3,11 @@ import { ElMessage } from 'element-plus'
 
 // 创建axios实例
 const request = axios.create({
-  baseURL: 'http://192.168.120.101', 
-  timeout: 10000, // 增加超时时间（毫秒）
+  // baseURL: 'http://192.168.120.101', 
+  baseURL: 'http://114.215.203.18',
+  // baseURL: 'http://localhost:8080',
+  // baseURL: '/api',
+  timeout: 100000, // 增加超时时间（毫秒）
   headers: {
     'Content-Type': 'application/json'
   }
