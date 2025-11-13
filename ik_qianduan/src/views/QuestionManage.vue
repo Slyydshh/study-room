@@ -949,9 +949,16 @@ const resetBatchImport = () => {
 // 下载Excel模板
 const downloadTemplate = async () => {
   try {
-    const response = await fetch('/api/questions/batch/template')
-    const blob = await response.blob()
-    const url = window.URL.createObjectURL(blob)
+    console.log("0")
+    // const response = await request.get('/api/questions/batch/template')
+     const response = await request.get('/api/questions/batch/template', {
+      responseType: 'blob' // 👈 关键：告诉请求库返回的是二进制数据
+    });
+    console.log("1", response)
+    // const blob = await response.blob()
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    console.log("2", url)
+    // const url = window.URL.createObjectURL(blob)
     const link = document.createElement('a')
     link.href = url
     link.download = '题目导入模板.xlsx'

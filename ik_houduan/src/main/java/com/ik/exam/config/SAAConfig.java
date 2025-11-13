@@ -122,7 +122,7 @@ public class SAAConfig {
     @Bean("ocrClient")
     public ChatClient ocrClient(@Qualifier("qwenVlOcrModel") ChatModel model) {
         return ChatClient.builder(model)
-                .defaultSystem("请将图片中的题目内容准确转换为纯文本题目，保留所有数学符号、数字、关键信息和图片内容描述，用于后续解题。")
+                .defaultSystem("请将图片中的题目内容准确转换为纯文本题目，保留所有数学符号、数字、关键信息和图片内容描述，用于后续解题。如果没有没有题目则直接返回'无题目重新上传'")
                 .build();
     }
 

@@ -65,12 +65,16 @@ public class TakePhotoServiceImpl implements TakePhotoService {
         // =============== 第一步：用 OCR 模型提取题目文字 ===============
         String ocrText = ocrClient.prompt()
                 .user(u -> {
-                    u.text("请将图片中的题目内容准确转换为纯文本题目，保留所有数学符号、数字、关键信息和图片内容描述，用于后续解题。"); // 必须有 text！
+                    u.text("请将图片中的题目内容准确转换为纯文本题目，保留所有数学符号、数字、关键信息和图片内容描述，用于后续解题。如果没有没有题目则直接返回'无题目重新上传'"); // 必须有 text！
                     u.media(new Media(mimeType, new ByteArrayResource(imageBytes)));
                 })
                 .call()
                 .content()
                 .trim();
+        if (ocrText.equals("无题目重新上传")) {
+            return Flux.error(new RuntimeException("请重新上传图片"));
+        }
+
 
 
 

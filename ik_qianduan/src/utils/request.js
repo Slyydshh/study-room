@@ -27,19 +27,32 @@ request.interceptors.request.use(
 
 // 响应拦截器
 request.interceptors.response.use(
-  response => {
-    const res = response.data
-    
-    if (res.code !== 200) {
-      return Promise.reject(new Error(res.message || '请求失败'))
+   response => {
+    // 👇 如果是下载文件（blob），直接返回 response，不做任何处理
+    if (response.config.responseType === 'blob') {
+      return response; // 保留完整响应对象
     }
-    
-    return res
+
+    // 否则按常规 JSON API 处理
+    const res = response.data;
+    if (res.code !== 200) {
+      ElMessage.error(res.message || '请求失败');
+      return Promise.reject(new Error(res.message || '请求失败'));
+    }
+    return res;
   },
   error => {
-    console.error('响应错误:', error)
-    ElMessage.error(error.message || '网络错误')
-    return Promise.reject(error)
+    console.error('响应错误:', error);
+    // 更友好的错误提示
+    if (error.response) {
+      const { data, status } = error.response;
+      ElMessage.error(data?.message || `请求失败 (${status})`);
+    } else if (error.request) {
+      ElMessage.error('网络连接失败，请检查后端服务是否启动');
+    } else {
+      ElMessage.error('请求配置错误：' + error.message);
+    }
+    return Promise.reject(error);
   }
 )
 
